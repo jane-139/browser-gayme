@@ -19,16 +19,12 @@ defmodule BrowserGaymeWeb.MapLive do
   end
 
   def set_movable(map_data) do
-    p_loc = Enum.find(map_data, fn room -> room.p_loc end)
+    p_loc = Enum.find(map_data, &(&1[:p_loc]))
     result = Enum.map(map_data, &Map.put(&1, :movable, p_loc.id in &1[:to]))
-    Enum.reduce(p_loc.to, result, fn x, acc ->
-      Enum.map(acc, fn room ->
-        case room do
-          %{id: ^x} -> %{room | movable: true}
-          _ -> room
-        end
-      end)
-    end)
+    Enum.reduce(p_loc.to, result, &Enum.map(&2, fn
+        %{id: ^&1} = room -> %{room | movable: true}
+        room -> room
+    end))
   end
 
   def render(assigns) do
