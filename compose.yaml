@@ -22,6 +22,9 @@ services:
         - action: rebuild
           path: ./config
           target: /app/config
+        - action: rebuild
+          path: ./priv/repo
+          target: /app/priv/repo
         - action: sync
           path: ./assets
           target: /app/assets
