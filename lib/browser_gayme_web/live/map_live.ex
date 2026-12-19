@@ -64,11 +64,12 @@ defmodule BrowserGaymeWeb.MapLive do
       export default {
           mounted() {
               // Handle click and dragging
+              const map_container = this.el
               const map = document.getElementById("map")
               var mouseDown = false
               var offset = [0, 0]
 
-              this.el.addEventListener('mousedown', function(e) {
+              map_container.addEventListener('mousedown', function(e) {
                   mouseDown = true
                   offset = [
                       map.offsetLeft - e.clientX,
@@ -82,9 +83,10 @@ defmodule BrowserGaymeWeb.MapLive do
 
               document.addEventListener('mousemove', function(e) {
                   e.preventDefault()
+                  const rect = map_container.getBoundingClientRect();
                   if (mouseDown) {
-                      map.style.left = (e.clientX + offset[0]) + 'px'
-                      map.style.top = (e.clientY + offset[1]) + 'px'
+                      map.style.left = (e.clientX - rect.left + offset[0]) + 'px'
+                      map.style.top = (e.clientY - rect.top + offset[1]) + 'px'
                   }
               })
 
