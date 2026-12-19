@@ -1,5 +1,5 @@
 FROM elixir:1.19.6-alpine
-RUN apk add inotify-tools
+RUN apk add inotify-tools build-base
 RUN mix local.hex --force
 
 WORKDIR /app
