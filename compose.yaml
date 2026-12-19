@@ -5,6 +5,12 @@ services:
     shm_size: 128mb
     environment:
       POSTGRES_PASSWORD: puppy123
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
   web:
     build: .
     restart: unless-stopped
@@ -14,7 +20,8 @@ services:
       MIX_ENV: dev
       PORT: 80
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     develop:
       watch:
         - action: rebuild
