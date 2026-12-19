@@ -1,7 +1,7 @@
 defmodule BrowserGayme.Rooms.Room do
   use Ecto.Schema
   import Ecto.Changeset
-  
+
   alias BrowserGayme.Rooms.Connection
 
   schema "rooms" do
@@ -17,7 +17,7 @@ defmodule BrowserGayme.Rooms.Room do
                  __MODULE__,
                  join_through: Connection,
                  join_keys: [to_room: :id, from_room: :id]
-    
+
     timestamps(type: :utc_datetime)
   end
 
@@ -34,7 +34,6 @@ defmodule BrowserGayme.Rooms.Connection do
   import Ecto.Changeset
 
   schema "room_connections" do
-
     field :from_room, :id
     field :to_room, :id
 
