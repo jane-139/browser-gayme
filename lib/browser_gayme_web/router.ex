@@ -20,7 +20,7 @@ defmodule BrowserGaymeWeb.Router do
   scope "/", BrowserGaymeWeb do
     pipe_through :browser
 
-    live "/", MapLive
+    live "/", HomeLive
   end
 
   # Other scopes may use custom stacks.
@@ -54,6 +54,8 @@ defmodule BrowserGaymeWeb.Router do
       on_mount: [{BrowserGaymeWeb.UserAuth, :require_authenticated}] do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
+
+      live "/play", MapLive
     end
 
     post "/users/update-password", UserSessionController, :update_password

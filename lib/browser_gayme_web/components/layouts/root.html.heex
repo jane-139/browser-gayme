@@ -11,16 +11,17 @@
   </head>
   <body>
     <ul class="navbar">
-      <li><.link href={~p"/"}>Play</.link></li>
-      <%= if @current_scope do %>
-        <li>
+      <li><.link href={~p"/"}>Home</.link></li>
+        <%= if @current_scope do %>
+        <li><.link href={~p"/play"}>Play</.link></li>
+        <li class="spacer-left">
           <.link href={~p"/users/settings"}>Settings</.link>
         </li>
         <li>
           <.link href={~p"/users/log-out"} method="delete">Log out</.link>
         </li>
       <% else %>
-        <li>
+        <li class="spacer-left">
           <.link href={~p"/users/register"}>Register</.link>
         </li>
         <li>

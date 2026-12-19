@@ -114,3 +114,7 @@ line {
   border: 1px solid var(--text);
   border-radius: 5px;
 }
+
+.spacer-left {
+  margin-left: auto;
+}
