@@ -118,3 +118,12 @@ line {
 .spacer-left {
   margin-left: auto;
 }
+
+.flash {
+  position: fixed;
+  right: 5px;
+  bottom: 5px;
+  padding: 5px;
+  background: var(--bg1);
+  border: 1px solid var(--text);
+}
