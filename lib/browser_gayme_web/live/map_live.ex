@@ -1,34 +1,32 @@
 defmodule BrowserGaymeWeb.MapLive do
   use BrowserGaymeWeb, :live_view
+
+  alias BrowserGayme.Rooms
   
   def mount(_params, _session, socket) do
-    map_data = [
-      %{id: 0, x: 1, y: 1, to: [1], p_loc: false},
-      %{id: 1, x: 2, y: 1, to: [2, 3, 5], p_loc: false},
-      %{id: 2, x: 3, y: 1, to: [3, 4], p_loc: false},
-      %{id: 3, x: 3, y: 2, to: [8, 9], p_loc: true},
-      %{id: 4, x: 4, y: 1, to: [], p_loc: false},
-      %{id: 5, x: 2, y: 3, to: [6], p_loc: false},
-      %{id: 6, x: 3, y: 3, to: [7], p_loc: false},
-      %{id: 7, x: 3, y: 4, to: [], p_loc: false},
-      %{id: 8, x: 4, y: 2, to: [], p_loc: false},
-      %{id: 9, x: 4, y: 3, to: [], p_loc: false}
-    ]
+    map_data = Rooms.rooms_with_connections()
+    |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections]))
+    |> Enum.map(&Map.update!(&1, :connections, fn conns ->
+      Enum.map(conns, fn conn -> conn.id end)
+    end))
+    |> Enum.map(fn map ->
+      if map.id == 3 do
+        Map.put(map, :p_loc, true)
+      else
+        Map.put(map, :p_loc, false)
+      end
+    end)
 
     {:ok, stream(socket, :map, map_data |> set_movable())}
   end
 
   def set_movable(map_data) do
-    p_loc = Enum.find(map_data, fn room -> room.p_loc end)
-    result = Enum.map(map_data, &Map.put(&1, :movable, p_loc.id in &1[:to]))
-    Enum.reduce(p_loc.to, result, fn x, acc ->
-      Enum.map(acc, fn room ->
-        case room do
-          %{id: ^x} -> %{room | movable: true}
-          _ -> room
-        end
-      end)
-    end)
+    p_loc = Enum.find(map_data, &(&1[:p_loc]))
+    result = Enum.map(map_data, &Map.put(&1, :movable, p_loc.id in &1[:connections]))
+    Enum.reduce(p_loc.connections, result, &Enum.map(&2, fn
+        %{id: ^&1} = room -> %{room | movable: true}
+        room -> room
+    end))
   end
 
   def render(assigns) do
@@ -47,9 +45,9 @@ defmodule BrowserGaymeWeb.MapLive do
                 :for={{dom_id, room} <- @map}
                 class={get_room_class(room)}
                 id={dom_id}
-                style={"grid-row: #{room.y}; grid-column: #{room.x}"}
+                style={"grid-row: #{room.loc_y}; grid-column: #{room.loc_x}"}
             >
-                <div :for={to <- room.to} data-to={to} class="to-id"></div>
+                <div :for={to <- room.connections} data-to={to} class="to-id"></div>
             </div>
             <svg id="room-connections"></svg>
         </div>

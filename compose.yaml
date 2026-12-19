@@ -10,5 +10,24 @@ services:
     restart: unless-stopped
     ports:
       - "80:4000"
-    volumes:
-      - .:/app:z
+    environment:
+      MIX_ENV: dev
+    depends_on:
+      - db
+    develop:
+      watch:
+        - action: rebuild
+          path: ./mix.exs
+          target: /app/mix.exs
+        - action: rebuild
+          path: ./config
+          target: /app/config
+        - action: rebuild
+          path: ./priv/repo
+          target: /app/priv/repo
+        - action: sync
+          path: ./assets
+          target: /app/assets
+        - action: sync
+          path: ./lib
+          target: /app/lib

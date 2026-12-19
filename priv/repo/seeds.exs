@@ -9,3 +9,36 @@
 #
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
+
+alias BrowserGayme.Repo
+alias BrowserGayme.Rooms.Room
+alias BrowserGayme.Rooms.Connection
+
+rooms = [
+  %{id: 0, loc_x: 1, loc_y: 1, to: [1]},
+  %{id: 1, loc_x: 2, loc_y: 1, to: [2, 3, 5]},
+  %{id: 2, loc_x: 3, loc_y: 1, to: [3, 4]},
+  %{id: 3, loc_x: 3, loc_y: 2, to: [8, 9]},
+  %{id: 4, loc_x: 4, loc_y: 1, to: []},
+  %{id: 5, loc_x: 2, loc_y: 3, to: [6]},
+  %{id: 6, loc_x: 3, loc_y: 3, to: [7]},
+  %{id: 7, loc_x: 3, loc_y: 4, to: []},
+  %{id: 8, loc_x: 4, loc_y: 2, to: []},
+  %{id: 9, loc_x: 4, loc_y: 3, to: []}
+]
+
+{rooms, connections} = rooms
+|> Enum.map(&[
+  struct(Room, &1),
+  Enum.map(&1.to, fn e ->
+    struct(Connection, %{
+      from_room: &1.id,
+      to_room: e
+    })
+  end)
+])
+|> List.flatten()
+|> Enum.split_with(&is_struct(&1, Room))
+
+rooms |> Enum.each(&Repo.insert!(&1))
+connections |> Enum.each(&Repo.insert!(&1))

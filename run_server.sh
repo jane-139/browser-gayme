@@ -1,4 +1,3 @@
 #!/bin/sh
-mix do deps.get, deps.compile
-mix ecto.create
+mix ecto.reset
 mix phx.server
