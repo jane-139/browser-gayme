@@ -28,7 +28,10 @@ defmodule BrowserGaymeWeb.UserLive.Login do
           <div>
             <p>You are running in debug mode. Emails will not actually be sent.</p>
             <p>
-              To see any emails that would have been sent, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
+              To see any emails that would have been sent, visit <.link
+                href="/dev/mailbox"
+                class="underline"
+              >the mailbox page</.link>.
             </p>
           </div>
         </div>

@@ -8,7 +8,7 @@ defmodule BrowserGaymeWeb.HomeLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-        This is the testing homepage. It exists because we need somewhere that is accessible before the user is logged in. Eventually there will be some info here but pshhhhh that's for later. Once you create an account and login, a play button will appear in the navbar, which will bring you to the map.
+      This is the testing homepage. It exists because we need somewhere that is accessible before the user is logged in. Eventually there will be some info here but pshhhhh that's for later. Once you create an account and login, a play button will appear in the navbar, which will bring you to the map.
     </Layouts.app>
     """
   end

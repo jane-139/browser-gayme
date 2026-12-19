@@ -27,18 +27,21 @@ rooms = [
   %{id: 9, loc_x: 4, loc_y: 3, to: []}
 ]
 
-{rooms, connections} = rooms
-|> Enum.map(&[
-  struct(Room, &1),
-  Enum.map(&1.to, fn e ->
-    struct(Connection, %{
-      from_room: &1.id,
-      to_room: e
-    })
-  end)
-])
-|> List.flatten()
-|> Enum.split_with(&is_struct(&1, Room))
+{rooms, connections} =
+  rooms
+  |> Enum.map(
+    &[
+      struct(Room, &1),
+      Enum.map(&1.to, fn e ->
+        struct(Connection, %{
+          from_room: &1.id,
+          to_room: e
+        })
+      end)
+    ]
+  )
+  |> List.flatten()
+  |> Enum.split_with(&is_struct(&1, Room))
 
 rooms |> Enum.each(&Repo.insert!(&1))
 connections |> Enum.each(&Repo.insert!(&1))
