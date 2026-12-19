@@ -21,6 +21,10 @@ defmodule BrowserGayme.Rooms do
     Repo.all(Room)
   end
 
+  def rooms_with_connections do
+    Repo.all(Room) |> Repo.preload([:connections])
+  end
+
   @doc """
   Gets a single room.
 
