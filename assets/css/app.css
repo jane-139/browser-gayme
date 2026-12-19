@@ -84,3 +84,33 @@ line {
 .hidden {
   visibility: hidden;
 }
+
+.navbar {
+  background: var(--bg1);
+  display: flex;
+  align-items: center;
+  justify-content: right;
+  gap: 5px;
+  padding: 4px;
+}
+
+.navbar li {
+  list-style: none;
+  background: var(--bg2);
+  padding: 5px;
+}
+
+.navbar li a {
+  text-decoration: none;
+  color: var(--text);
+}
+
+.centered-form {
+  background: var(--bg1);
+  max-width: 500px;
+  margin: auto;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--text);
+  border-radius: 5px;
+}

@@ -7,8 +7,8 @@ defmodule BrowserGaymeWeb.UserLive.Login do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm space-y-4">
-        <div class="text-center">
+      <div class="centered-form">
+        <div>
           <.header>
             <p>Log in</p>
             <:subtitle>
@@ -17,7 +17,6 @@ defmodule BrowserGaymeWeb.UserLive.Login do
               <% else %>
                 Don't have an account? <.link
                   navigate={~p"/users/register"}
-                  class="font-semibold text-brand hover:underline"
                   phx-no-format
                 >Sign up</.link> for an account now.
               <% end %>
@@ -26,11 +25,10 @@ defmodule BrowserGaymeWeb.UserLive.Login do
         </div>
 
         <div :if={local_mail_adapter?()} class="alert alert-info">
-          <.icon name="hero-information-circle" class="size-6 shrink-0" />
           <div>
-            <p>You are running the local mail adapter.</p>
+            <p>You are running in debug mode. Emails will not actually be sent.</p>
             <p>
-              To see sent emails, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
+              To see any emails that would have been sent, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
             </p>
           </div>
         </div>
@@ -52,12 +50,10 @@ defmodule BrowserGaymeWeb.UserLive.Login do
             required
             phx-mounted={JS.focus()}
           />
-          <.button class="btn btn-primary w-full">
-            Log in with email <span aria-hidden="true">→</span>
+          <.button>
+            Log in with email
           </.button>
         </.form>
-
-        <div class="divider">or</div>
 
         <.form
           :let={f}
@@ -83,10 +79,10 @@ defmodule BrowserGaymeWeb.UserLive.Login do
             autocomplete="current-password"
             spellcheck="false"
           />
-          <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
-            Log in and stay logged in <span aria-hidden="true">→</span>
+          <.button name={@form[:remember_me].name} value="true">
+            Log in and stay logged in
           </.button>
-          <.button class="btn btn-primary btn-soft w-full mt-2">
+          <.button>
             Log in only this time
           </.button>
         </.form>
