@@ -157,3 +157,11 @@ line {
   height: 100%;
   width: 100%;
 }
+
+.map-flex {
+  display: flex;
+}
+
+.room-contents {
+  max-width: 250px;
+}
