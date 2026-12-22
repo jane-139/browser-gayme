@@ -2,7 +2,6 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   use BrowserGaymeWeb, :live_component
 
   alias BrowserGayme.Rooms
-  alias BrowserGayme.Accounts
   
   def mount(socket) do
     {:ok, socket}
@@ -62,7 +61,6 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
                     id={dom_id}
                     style={"grid-row: #{room.loc_y}; grid-column: #{room.loc_x}"}
                     phx-click="change-room"
-                    phx-target={@myself}
                     phx-value-id={room.id}
                 >
                     <div
@@ -157,20 +155,6 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
         </script>
     </div>
     """
-  end
-
-  def handle_event("change-room", %{"id" => room_id}, socket) do
-    user =
-      socket.assigns.user
-      |> Accounts.move_player(String.to_integer(room_id))
-    socket =
-      socket
-      |> assign(:user, user)
-      |> push_event("move-room", %{
-        p_loc: user.room.id,
-        connections: Rooms.all_connection_ids(user.room)
-      })
-    {:noreply, socket}
   end
 
   def get_room_class(room) do
