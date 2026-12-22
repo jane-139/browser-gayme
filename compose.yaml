@@ -21,6 +21,7 @@ services:
       PGADMIN_DEFAULT_PASSWORD: puppy123
     volumes:
       - pgadmin_storage:/var/lib/pgadmin
+    attach: false
   web:
     build: .
     restart: unless-stopped
