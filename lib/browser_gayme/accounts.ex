@@ -19,7 +19,7 @@ defmodule BrowserGayme.Accounts do
         |> User.player_move_changeset(%{room_id: room_id})
         |> Repo.update()
       case check do
-        {:ok, user} -> user |> Repo.preload(:room)
+        {:ok, user} -> user |> Repo.preload(:room) |> Repo.preload(room: :users)
         _ -> user
       end
     else
@@ -205,7 +205,7 @@ defmodule BrowserGayme.Accounts do
   def get_user_by_session_token(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
     case Repo.one(query) do
-      {user, token_inserted_at} -> {Repo.preload(user, :room), token_inserted_at}
+      {user, token_inserted_at} -> {user |> Repo.preload(:room) |> Repo.preload(room: :users), token_inserted_at}
       nil -> nil
     end
   end

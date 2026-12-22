@@ -35,7 +35,6 @@ main, .phx-connected {
   border: var(--border-width) solid var(--edge);
   background-color: var(--bg1);
   flex: 1;
-  box-sizing: border-box;
 }
 
 .panel-padded {
@@ -174,5 +173,10 @@ line {
 }
 
 .room-contents {
-  max-width: 250px;
+  max-width: 300px;
+}
+
+.room-contents li {
+  padding-left: 10px;
+  list-style-type: none;
 }

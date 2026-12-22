@@ -16,9 +16,9 @@ defmodule BrowserGaymeWeb.MainLive do
                 <.live_component
                     module={MapComponent}
                     id="map"
-                    user={@current_scope.user}
+                    room={@current_scope.user.room}
                 />
-                <ItemsComponent.items />
+                <ItemsComponent.items room={@current_scope.user.room}/>
                 <.live_component
                     module={EventsComponent}
                     id="events"

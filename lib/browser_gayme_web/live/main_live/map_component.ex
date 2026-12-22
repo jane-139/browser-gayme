@@ -11,13 +11,12 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
     if Map.has_key?(socket.assigns[:streams] || %{}, :map) do
       {:ok, socket}
     else
-      room_id = assigns.user.room.id
+      room_id = assigns.room.id
       map_data = Rooms.rooms_with_connections() |> process_room_data(room_id)
 
       socket =
         socket
         |> stream(:map, map_data |> set_movable())
-        |> assign(:user, assigns.user)
       
       {:ok, socket}
     end
