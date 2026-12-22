@@ -1,0 +1,39 @@
+defmodule BrowserGaymeWeb.MainLive do
+  use BrowserGaymeWeb, :live_view
+
+  alias BrowserGaymeWeb.MainLive.{MapComponent, RoomComponent}
+  alias BrowserGayme.{Accounts, Rooms}
+  
+  def mount(_params, _session, socket) do
+    {:ok, socket}
+  end
+
+  def render(assigns) do
+    ~H"""
+    <Layouts.app flash={@flash}>
+        <div class="room-desc-flex">
+            <.live_component
+                module={MapComponent}
+                id="map"
+                user={@current_scope.user}
+            />
+            <RoomComponent.room_description room={@current_scope.user.room}/>
+        </div>
+    </Layouts.app>
+    """
+  end
+
+  def handle_event("change-room", %{"id" => room_id}, socket) do
+    user =
+      socket.assigns.current_scope.user
+      |> Accounts.move_player(String.to_integer(room_id))
+    socket =
+      socket
+      |> update(:current_scope, &(%{&1 | user: user}))
+      |> push_event("move-room", %{
+        p_loc: user.room.id,
+        connections: Rooms.all_connection_ids(user.room)
+      })
+    {:noreply, socket}
+  end
+end
