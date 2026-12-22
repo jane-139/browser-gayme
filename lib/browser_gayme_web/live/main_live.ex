@@ -1,9 +1,8 @@
 defmodule BrowserGaymeWeb.MainLive do
   use BrowserGaymeWeb, :live_view
 
-  alias BrowserGaymeWeb.MainLive.MapComponent
-  alias BrowserGayme.Accounts
-  alias BrowserGayme.Rooms
+  alias BrowserGaymeWeb.MainLive.{MapComponent, RoomComponent}
+  alias BrowserGayme.{Accounts, Rooms}
   
   def mount(_params, _session, socket) do
     {:ok, socket}
@@ -12,11 +11,14 @@ defmodule BrowserGaymeWeb.MainLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-        <.live_component
-            module={MapComponent}
-            id="map"
-            user={@current_scope.user}
-        />
+        <div class="room-desc-flex">
+            <.live_component
+                module={MapComponent}
+                id="map"
+                user={@current_scope.user}
+            />
+            <RoomComponent.room_description room={@current_scope.user.room}/>
+        </div>
     </Layouts.app>
     """
   end

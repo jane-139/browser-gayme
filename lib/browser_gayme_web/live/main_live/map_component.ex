@@ -53,7 +53,7 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   def render(assigns) do
     ~H"""
     <div>
-        <div class="frame" id="map-container" phx-hook=".Map">
+        <div class="panel map-frame" id="map-container" phx-hook=".Map">
             <div phx-update="stream" id="map" class="map hidden">
                 <div
                     :for={{dom_id, room} <- @streams.map}
