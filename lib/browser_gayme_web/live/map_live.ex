@@ -2,7 +2,8 @@ defmodule BrowserGaymeWeb.MapLive do
   use BrowserGaymeWeb, :live_view
 
   alias BrowserGayme.Rooms
-
+  alias BrowserGayme.Accounts
+  
   def mount(_params, _session, socket) do
     player_room_id = socket.assigns.current_scope.user.room.id
     map_data = Rooms.rooms_with_connections() |> process_room_data(player_room_id)
@@ -54,8 +55,14 @@ defmodule BrowserGaymeWeb.MapLive do
           class={get_room_class(room)}
           id={dom_id}
           style={"grid-row: #{room.loc_y}; grid-column: #{room.loc_x}"}
+          phx-click="change-room"
+          phx-value-id={room.id}
         >
-          <div :for={to <- room.connections} data-to={to} class="to-id"></div>
+            <div
+                :for={to <- room.connections}
+                data-to={to}
+                class="to-id"
+            ></div>
         </div>
         <svg id="room-connections"></svg>
       </div>
@@ -124,10 +131,38 @@ defmodule BrowserGaymeWeb.MapLive do
 
               // Unhide map
               map.classList.remove("hidden")
+
+              // Handle room changes from server
+              window.addEventListener("phx:move-room", function(e) {
+                  document.querySelector(".room-p-loc").classList.remove("room-p-loc")
+                  document.querySelectorAll(".room-movable").forEach(e => {
+                      e.classList.remove("room-movable")
+                  })
+
+                  document.getElementById("map-" + e.detail.p_loc).classList.add("room-p-loc")
+
+                  e.detail.connections.forEach(id => {
+                      document.getElementById("map-" + id).classList.add("room-movable")
+                  })
+              })
           }
       }
     </script>
     """
+  end
+
+  def handle_event("change-room", %{"id" => room_id}, socket) do
+    user =
+      socket.assigns.current_scope.user
+      |> Accounts.move_player(String.to_integer(room_id))
+    socket =
+      socket
+      |> update(:current_scope, &(%{&1 | user: user}))
+      |> push_event("move-room", %{
+        p_loc: user.room.id,
+        connections: Rooms.all_connection_ids(user.room)
+      })
+    {:noreply, socket}
   end
 
   def get_room_class(room) do

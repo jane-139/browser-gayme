@@ -7,6 +7,25 @@ defmodule BrowserGayme.Accounts do
   alias BrowserGayme.Repo
 
   alias BrowserGayme.Accounts.{User, UserToken, UserNotifier}
+
+  alias BrowserGayme.Rooms
+  
+  ## Game Logic
+  def move_player(user, room_id) do
+    room = user.room |> Repo.preload([:connections, :inverse_connections])
+    if room_id in Rooms.all_connection_ids(room) do
+      check = 
+        user
+        |> User.player_move_changeset(%{room_id: room_id})
+        |> Repo.update()
+      case check do
+        {:ok, user} -> user |> Repo.preload(:room)
+        _ -> user
+      end
+    else
+      user
+    end
+  end
   
   ## Database getters
 

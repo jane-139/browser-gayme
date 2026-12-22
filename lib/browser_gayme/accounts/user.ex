@@ -1,7 +1,7 @@
 defmodule BrowserGayme.Accounts.User do
   use Ecto.Schema
   import Ecto.Changeset
-
+  
   schema "users" do
     field :email, :string
     field :password, :string, virtual: true, redact: true
@@ -13,6 +13,12 @@ defmodule BrowserGayme.Accounts.User do
     
     timestamps(type: :utc_datetime)
   end
+
+  def player_move_changeset(user, attrs) do
+    user
+    |> cast(attrs |> IO.inspect(), [:room_id])
+  end
+
 
   @doc """
   A user changeset for registering or changing the email.
