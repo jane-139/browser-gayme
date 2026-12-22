@@ -9,6 +9,8 @@ defmodule BrowserGayme.Repo.Migrations.CreateUsersAuthTables do
       add :hashed_password, :string
       add :confirmed_at, :utc_datetime
 
+      add :room_id, references(:rooms, on_delete: :default_all), default: 0, null: false
+
       timestamps(type: :utc_datetime)
     end
 

@@ -4,23 +4,23 @@ defmodule BrowserGaymeWeb.MapLive do
   alias BrowserGayme.Rooms
 
   def mount(_params, _session, socket) do
-    map_data =
-      Rooms.rooms_with_connections()
-      |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections]))
-      |> Enum.map(
-        &Map.update!(&1, :connections, fn conns ->
-          Enum.map(conns, fn conn -> conn.id end)
-        end)
-      )
-      |> Enum.map(fn map ->
-        if map.id == 3 do
-          Map.put(map, :p_loc, true)
-        else
-          Map.put(map, :p_loc, false)
-        end
-      end)
+    player_room_id = socket.assigns.current_scope.user.room.id
+    map_data = Rooms.rooms_with_connections() |> process_room_data(player_room_id)
 
     {:ok, stream(socket, :map, map_data |> set_movable())}
+  end
+
+  def process_room_data(rooms, player_room_id) do
+    rooms
+    |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections]))
+    |> Enum.map(
+      &Map.update!(&1, :connections, fn conns ->
+        Enum.map(conns, fn conn -> conn.id end)
+      end)
+    )
+    |> Enum.map(fn map ->
+      Map.put(map, :p_loc, map.id == player_room_id)
+    end)
   end
 
   def set_movable(map_data) do

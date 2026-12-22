@@ -7,7 +7,7 @@ defmodule BrowserGayme.Accounts do
   alias BrowserGayme.Repo
 
   alias BrowserGayme.Accounts.{User, UserToken, UserNotifier}
-
+  
   ## Database getters
 
   @doc """
@@ -185,7 +185,10 @@ defmodule BrowserGayme.Accounts do
   """
   def get_user_by_session_token(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
-    Repo.one(query)
+    case Repo.one(query) do
+      {user, token_inserted_at} -> {Repo.preload(user, :room), token_inserted_at}
+      nil -> nil
+    end
   end
 
   @doc """
