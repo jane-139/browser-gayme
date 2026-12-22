@@ -30,7 +30,7 @@ services:
         - action: rebuild
           path: ./config
           target: /app/config
-        - action: rebuild
+        - action: sync+restart
           path: ./priv/repo
           target: /app/priv/repo
         - action: sync
