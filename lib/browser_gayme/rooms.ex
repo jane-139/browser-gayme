@@ -31,7 +31,7 @@ defmodule BrowserGayme.Rooms do
   end
 
   def rooms_with_connections do
-    Repo.all(Room) |> Repo.preload([:connections])
+    Repo.all(Room) |> Repo.preload([:connections, :users])
   end
 
   @doc """

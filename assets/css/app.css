@@ -75,7 +75,7 @@ main, .phx-connected {
   background-color: var(--bg1);
   z-index: 1;
   display: flex;
-  justify-content: center;
+  justify-content: left;
 }
 
 .room-p-loc {
@@ -84,6 +84,17 @@ main, .phx-connected {
 
 .room-p-loc::before {
   content: "Δ";
+  margin: auto;
+}
+
+.room-occupied:not(.room-p-loc)::before {
+  --blip-size: 3px;
+  content: "";
+  background-color: var(--text);
+  width: var(--blip-size);
+  height: var(--blip-size);
+  border-radius: 100%;
+  margin: 2px;
 }
 
 .room-movable {

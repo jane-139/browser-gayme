@@ -25,7 +25,7 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
 
   def process_room_data(rooms, player_room_id) do
     rooms
-    |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections]))
+    |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections, :users]))
     |> Enum.map(
       &Map.update!(&1, :connections, fn conns ->
         Enum.map(conns, fn conn -> conn.id end)
@@ -158,7 +158,7 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   end
 
   def get_room_class(room) do
-    "room" <> get_p_loc_class(room) <> get_movable_class(room)
+    "room" <> get_p_loc_class(room) <> get_movable_class(room) <> get_occupied_class(room)
   end
 
   def get_p_loc_class(room) do
@@ -167,5 +167,9 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
 
   def get_movable_class(room) do
     if room.movable, do: " room-movable", else: ""
+  end
+
+  def get_occupied_class(room) do
+    if room.users != [], do: " room-occupied", else: ""
   end
 end
