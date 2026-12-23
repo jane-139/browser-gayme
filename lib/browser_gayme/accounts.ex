@@ -21,10 +21,10 @@ defmodule BrowserGayme.Accounts do
         {:ok, new_user} ->
           old_room = Repo.preload(user.room, :users, force: true)
           new_user = new_user |> Repo.preload(:room) |> Repo.preload(room: :users)
-          Actions.broadcast_action(
-            [{:occupied, new_user.room.id} |
+          Actions.broadcast_actions(
+            [{:occupy, new_user.room.id} |
                if old_room.users == [] do
-                 [{:vacant, old_room.id}]
+                 [{:vacate, old_room.id}]
                else
                  [{:move, old_room.id}]
                end

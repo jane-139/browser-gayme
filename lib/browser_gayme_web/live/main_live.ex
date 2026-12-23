@@ -5,7 +5,11 @@ defmodule BrowserGaymeWeb.MainLive do
   alias BrowserGayme.{Accounts, Rooms, Actions}
   
   def mount(_params, _session, socket) do
-    if connected?(socket), do: Actions.subscribe()
+    if connected?(socket) do
+      id = socket.assigns.current_scope.user.room.id
+      Actions.subscribe()
+      Actions.broadcast_actions([{:occupy, id}])
+    end
     {:ok, socket}
   end
 
@@ -56,8 +60,8 @@ defmodule BrowserGaymeWeb.MainLive do
           s
         end
       case type do
-        :vacant -> push_event(s, "vacate-room", %{id: id})
-        :occupied ->
+        :vacate -> push_event(s, "vacate-room", %{id: id})
+        :occupy ->
           cond do
             id != user.room.id -> push_event(s, "occupy-room", %{id: id})
             true -> s
