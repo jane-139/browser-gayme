@@ -151,12 +151,10 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
                  })
 
                  window.addEventListener("phx:vacate-room", function(e) {
-                     console.log("map-" + e.detail.id)
                      document.getElementById("map-" + e.detail.id).classList.remove("room-occupied")
                  })
 
                  window.addEventListener("phx:occupy-room", function(e) {
-                     console.log("map-" + e.detail.id)
                      document.getElementById("map-" + e.detail.id).classList.add("room-occupied")
                  })
              }
@@ -167,18 +165,18 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   end
 
   def get_room_class(room) do
-    "room" <> get_p_loc_class(room) <> get_movable_class(room) <> get_occupied_class(room)
+    "room" <> get_p_loc_or_occupied_class(room) <> get_movable_class(room)
   end
 
-  def get_p_loc_class(room) do
-    if room.p_loc, do: " room-p-loc", else: ""
+  def get_p_loc_or_occupied_class(room) do
+    cond do
+      room.p_loc -> " room-p-loc"
+      room.users != [] -> " room-occupied"
+      true -> ""
+    end
   end
 
   def get_movable_class(room) do
     if room.movable, do: " room-movable", else: ""
-  end
-
-  def get_occupied_class(room) do
-    if room.users != [], do: " room-occupied", else: ""
   end
 end

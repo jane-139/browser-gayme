@@ -48,7 +48,7 @@ defmodule BrowserGaymeWeb.MainLive do
   def handle_info({:action, msg}, socket) do
     socket = Enum.reduce(msg, socket, fn {type, id}, s ->
       user = socket.assigns.current_scope.user
-      s =
+      s = 
         if id == user.room.id do
           user = Accounts.get_room_update(user)
           update(s, :current_scope, &(%{&1 | user: user}))
@@ -57,7 +57,11 @@ defmodule BrowserGaymeWeb.MainLive do
         end
       case type do
         :vacant -> push_event(s, "vacate-room", %{id: id})
-        :occupied -> push_event(s, "occupy-room", %{id: id})
+        :occupied ->
+          cond do
+            id != user.room.id -> push_event(s, "occupy-room", %{id: id})
+            true -> s
+          end
         :move -> s
       end
     end)
