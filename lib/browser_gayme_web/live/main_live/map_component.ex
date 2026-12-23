@@ -149,6 +149,16 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
                          document.getElementById("map-" + id).classList.add("room-movable")
                      })
                  })
+
+                 window.addEventListener("phx:vacate-room", function(e) {
+                     console.log("map-" + e.detail.id)
+                     document.getElementById("map-" + e.detail.id).classList.remove("room-occupied")
+                 })
+
+                 window.addEventListener("phx:occupy-room", function(e) {
+                     console.log("map-" + e.detail.id)
+                     document.getElementById("map-" + e.detail.id).classList.add("room-occupied")
+                 })
              }
          }
         </script>

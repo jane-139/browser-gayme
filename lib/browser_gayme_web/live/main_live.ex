@@ -2,9 +2,10 @@ defmodule BrowserGaymeWeb.MainLive do
   use BrowserGaymeWeb, :live_view
 
   alias BrowserGaymeWeb.MainLive.{MapComponent, RoomComponent, ItemsComponent, EventsComponent}
-  alias BrowserGayme.{Accounts, Rooms}
+  alias BrowserGayme.{Accounts, Rooms, Actions}
   
   def mount(_params, _session, socket) do
+    if connected?(socket), do: Actions.subscribe()
     {:ok, socket}
   end
 
@@ -41,6 +42,25 @@ defmodule BrowserGaymeWeb.MainLive do
         p_loc: user.room.id,
         connections: Rooms.all_connection_ids(user.room)
       })
+    {:noreply, socket}
+  end
+
+  def handle_info({:action, msg}, socket) do
+    socket = Enum.reduce(msg, socket, fn {type, id}, s ->
+      user = socket.assigns.current_scope.user
+      s =
+        if id == user.room.id do
+          user = Accounts.get_room_update(user)
+          update(s, :current_scope, &(%{&1 | user: user}))
+        else
+          s
+        end
+      case type do
+        :vacant -> push_event(s, "vacate-room", %{id: id})
+        :occupied -> push_event(s, "occupy-room", %{id: id})
+        :move -> s
+      end
+    end)
     {:noreply, socket}
   end
 end
