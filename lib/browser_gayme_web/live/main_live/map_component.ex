@@ -11,13 +11,12 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
     if Map.has_key?(socket.assigns[:streams] || %{}, :map) do
       {:ok, socket}
     else
-      room_id = assigns.user.room.id
+      room_id = assigns.room.id
       map_data = Rooms.rooms_with_connections() |> process_room_data(room_id)
 
       socket =
         socket
         |> stream(:map, map_data |> set_movable())
-        |> assign(:user, assigns.user)
       
       {:ok, socket}
     end
@@ -25,7 +24,7 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
 
   def process_room_data(rooms, player_room_id) do
     rooms
-    |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections]))
+    |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections, :users]))
     |> Enum.map(
       &Map.update!(&1, :connections, fn conns ->
         Enum.map(conns, fn conn -> conn.id end)
@@ -150,6 +149,14 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
                          document.getElementById("map-" + id).classList.add("room-movable")
                      })
                  })
+
+                 window.addEventListener("phx:vacate-room", function(e) {
+                     document.getElementById("map-" + e.detail.id).classList.remove("room-occupied")
+                 })
+
+                 window.addEventListener("phx:occupy-room", function(e) {
+                     document.getElementById("map-" + e.detail.id).classList.add("room-occupied")
+                 })
              }
          }
         </script>
@@ -158,11 +165,15 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   end
 
   def get_room_class(room) do
-    "room" <> get_p_loc_class(room) <> get_movable_class(room)
+    "room" <> get_p_loc_or_occupied_class(room) <> get_movable_class(room)
   end
 
-  def get_p_loc_class(room) do
-    if room.p_loc, do: " room-p-loc", else: ""
+  def get_p_loc_or_occupied_class(room) do
+    cond do
+      room.p_loc -> " room-p-loc"
+      room.users != [] -> " room-occupied"
+      true -> ""
+    end
   end
 
   def get_movable_class(room) do
