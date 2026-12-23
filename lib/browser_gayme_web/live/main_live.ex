@@ -50,7 +50,7 @@ defmodule BrowserGaymeWeb.MainLive do
       user = socket.assigns.current_scope.user
       s = 
         if id == user.room.id do
-          user = Accounts.get_room_update(user)
+          user = Accounts.get_room_users_update(user)
           update(s, :current_scope, &(%{&1 | user: user}))
         else
           s

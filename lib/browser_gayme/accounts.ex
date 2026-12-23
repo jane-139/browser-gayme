@@ -38,8 +38,8 @@ defmodule BrowserGayme.Accounts do
     end
   end
 
-  def get_room_update(user) do
-    user |> Repo.preload(:room, force: true) |> Repo.preload(room: :users)
+  def get_room_users_update(user) do
+    user |> Repo.preload([room: :users], force: true)
   end
   
   ## Database getters
