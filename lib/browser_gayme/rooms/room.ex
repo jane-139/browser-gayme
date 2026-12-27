@@ -2,6 +2,7 @@ defmodule BrowserGayme.Rooms.Room do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias BrowserGayme.Accounts.User
   alias BrowserGayme.Rooms.Connection
 
   schema "rooms" do
@@ -9,6 +10,8 @@ defmodule BrowserGayme.Rooms.Room do
     field :loc_y, :integer
     field :name, :string
     field :description, :string
+
+    has_many :users, User
 
     many_to_many :connections,
                  __MODULE__,

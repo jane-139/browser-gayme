@@ -35,7 +35,6 @@ main, .phx-connected {
   border: var(--border-width) solid var(--edge);
   background-color: var(--bg1);
   flex: 1;
-  box-sizing: border-box;
 }
 
 .panel-padded {
@@ -75,7 +74,7 @@ main, .phx-connected {
   background-color: var(--bg1);
   z-index: 1;
   display: flex;
-  justify-content: center;
+  justify-content: left;
 }
 
 .room-p-loc {
@@ -84,6 +83,17 @@ main, .phx-connected {
 
 .room-p-loc::before {
   content: "Δ";
+  margin: auto;
+}
+
+.room-occupied:not(.room-p-loc)::before {
+  --blip-size: 3px;
+  content: "";
+  background-color: var(--text);
+  width: var(--blip-size);
+  height: var(--blip-size);
+  border-radius: 100%;
+  margin: 2px;
 }
 
 .room-movable {
@@ -156,4 +166,17 @@ line {
   flex-direction: column;
   height: 100%;
   width: 100%;
+}
+
+.map-flex {
+  display: flex;
+}
+
+.room-contents {
+  max-width: 300px;
+}
+
+.room-contents li {
+  padding-left: 10px;
+  list-style-type: none;
 }

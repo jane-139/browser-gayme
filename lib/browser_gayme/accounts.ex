@@ -7,8 +7,7 @@ defmodule BrowserGayme.Accounts do
   alias BrowserGayme.Repo
 
   alias BrowserGayme.Accounts.{User, UserToken, UserNotifier}
-
-  alias BrowserGayme.Rooms
+  alias BrowserGayme.{Rooms, Actions}
   
   ## Game Logic
   def move_player(user, room_id) do
@@ -19,12 +18,28 @@ defmodule BrowserGayme.Accounts do
         |> User.player_move_changeset(%{room_id: room_id})
         |> Repo.update()
       case check do
-        {:ok, user} -> user |> Repo.preload(:room)
+        {:ok, new_user} ->
+          old_room = Repo.preload(user.room, :users, force: true)
+          new_user = new_user |> Repo.preload(:room) |> Repo.preload(room: :users)
+          Actions.broadcast_actions(
+            [{:occupy, new_user.room.id} |
+               if old_room.users == [] do
+                 [{:vacate, old_room.id}]
+               else
+                 [{:move, old_room.id}]
+               end
+            ]
+          )
+        new_user
         _ -> user
       end
     else
       user
     end
+  end
+
+  def get_room_users_update(user) do
+    user |> Repo.preload([room: :users], force: true)
   end
   
   ## Database getters
@@ -205,7 +220,7 @@ defmodule BrowserGayme.Accounts do
   def get_user_by_session_token(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
     case Repo.one(query) do
-      {user, token_inserted_at} -> {Repo.preload(user, :room), token_inserted_at}
+      {user, token_inserted_at} -> {user |> Repo.preload(:room) |> Repo.preload(room: :users), token_inserted_at}
       nil -> nil
     end
   end
