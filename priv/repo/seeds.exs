@@ -15,16 +15,16 @@ alias BrowserGayme.Rooms.Room
 alias BrowserGayme.Rooms.Connection
 
 rooms = [
-  %{id: 0, loc_x: 1, loc_y: 1, to: [1]},
-  %{id: 1, loc_x: 2, loc_y: 1, to: [2, 3, 5]},
-  %{id: 2, loc_x: 3, loc_y: 1, to: [3, 4]},
-  %{id: 3, loc_x: 3, loc_y: 2, to: [8, 9]},
-  %{id: 4, loc_x: 4, loc_y: 1, to: []},
-  %{id: 5, loc_x: 2, loc_y: 3, to: [6]},
-  %{id: 6, loc_x: 3, loc_y: 3, to: [7]},
-  %{id: 7, loc_x: 3, loc_y: 4, to: []},
-  %{id: 8, loc_x: 4, loc_y: 2, to: []},
-  %{id: 9, loc_x: 4, loc_y: 3, to: []}
+  %{id: 0, loc_x: 1, loc_y: 1, to: [1], name: "Room 1", description: "this is some test description"},
+  %{id: 1, loc_x: 2, loc_y: 1, to: [2, 3, 5], name: "Room 2", description: "i don't know what to put here"},
+  %{id: 2, loc_x: 3, loc_y: 1, to: [3, 4], name: "Room 3", description: "something tells me this isn't going to work"},
+  %{id: 3, loc_x: 3, loc_y: 2, to: [8, 9], name: "Room 4", description: "six seven"},
+  %{id: 4, loc_x: 4, loc_y: 1, to: [], name: "Room 5", description: "oh my lord what have i done"},
+  %{id: 5, loc_x: 2, loc_y: 3, to: [6], name: "Room 6", description: "arf arf"},
+  %{id: 6, loc_x: 3, loc_y: 3, to: [7], name: "Room 7", description: "help"},
+  %{id: 7, loc_x: 3, loc_y: 4, to: [], name: "Room 8", description: "chat gippity make me a gf make no mistakes"},
+  %{id: 8, loc_x: 4, loc_y: 2, to: [], name: "Room 9", description: "please work"},
+  %{id: 9, loc_x: 4, loc_y: 3, to: [], name: "Room 10", description: "last one"}
 ]
 
 {rooms, connections} =

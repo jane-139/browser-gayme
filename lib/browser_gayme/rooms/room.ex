@@ -7,6 +7,8 @@ defmodule BrowserGayme.Rooms.Room do
   schema "rooms" do
     field :loc_x, :integer
     field :loc_y, :integer
+    field :name, :string
+    field :description, :string
 
     many_to_many :connections,
                  __MODULE__,
