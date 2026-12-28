@@ -191,10 +191,7 @@ defmodule BrowserGayme.Accounts do
   """
   def get_user_by_session_token(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
-    case Repo.one(query) do
-      {user, token_inserted_at} -> {user |> Repo.preload(:room) |> Repo.preload(room: :users), token_inserted_at}
-      nil -> nil
-    end
+    Repo.one(query)
   end
 
   @doc """

@@ -55,7 +55,8 @@ defmodule BrowserGayme.State do
       state
       |> Map.update!(:users, &Map.put(&1, pid, %{id: user_id, room: room_id, name: username}))
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.put(&1, pid))
-    {:reply, :ok, state}
+    room = room_to_liveview(state, state.rooms[room_id])
+    {:reply, room, state}
   end
 
   def handle_call(:get_rooms, {pid, _}, state) do
@@ -94,5 +95,11 @@ defmodule BrowserGayme.State do
       |> Map.update!(:users, &Map.delete(&1, pid))
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.delete(&1, pid))
     {:noreply, state}
+  end
+
+  defp room_to_liveview(state, room) do
+    room
+    |> Map.take([:name, :description])
+    |> Map.put(:users, Enum.map(room.users, &(state.users[&1].name)))
   end
 end

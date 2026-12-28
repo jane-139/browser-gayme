@@ -5,10 +5,14 @@ defmodule BrowserGaymeWeb.MainLive do
   alias BrowserGayme.{State, Accounts, Rooms}
   
   def mount(_params, _session, socket) do
-    if connected?(socket) do
-      user = socket.assigns.current_scope.user
-      State.join(user.id, user.email, user.room_id)
-    end
+    socket =
+      if connected?(socket) do
+        user = socket.assigns.current_scope.user
+        room = State.join(user.id, user.email, user.room_id)
+        assign(socket, :room, room)
+      else
+        assign(socket, :room, nil)
+      end
     {:ok, socket}
   end
 
@@ -20,15 +24,14 @@ defmodule BrowserGaymeWeb.MainLive do
                 <.live_component
                     module={MapComponent}
                     id="map"
-                    room={@current_scope.user.room}
                 />
-                <ItemsComponent.items room={@current_scope.user.room}/>
+                <ItemsComponent.items room={@room}/>
                 <.live_component
                     module={EventsComponent}
                     id="events"
                 />
             </div>
-            <RoomComponent.room_description room={@current_scope.user.room}/>
+            <RoomComponent.room_description room={@room}/>
         </div>
     </Layouts.app>
     """
