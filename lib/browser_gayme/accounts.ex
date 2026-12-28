@@ -7,7 +7,6 @@ defmodule BrowserGayme.Accounts do
   alias BrowserGayme.Repo
 
   alias BrowserGayme.Accounts.{User, UserToken, UserNotifier}
-  alias BrowserGayme.{Rooms, Actions}
 
   def change_room(user_id, new_room_id) do
     from(u in User, where: u.id == ^user_id)
