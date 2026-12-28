@@ -5,8 +5,10 @@ defmodule BrowserGaymeWeb.MainLive do
   alias BrowserGayme.{State, Accounts, Rooms}
   
   def mount(_params, _session, socket) do
-    user = socket.assigns.current_scope.user
-    State.join(user.id, user.email, user.room_id)
+    if connected?(socket) do
+      user = socket.assigns.current_scope.user
+      State.join(user.id, user.email, user.room_id)
+    end
     {:ok, socket}
   end
 

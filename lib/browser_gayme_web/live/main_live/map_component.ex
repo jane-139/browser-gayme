@@ -5,7 +5,13 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   alias BrowserGayme.Rooms
   
   def mount(socket) do
-    {:ok, stream(socket, :map, State.get_rooms())}
+    socket =
+      if connected?(socket) do
+        stream(socket, :map, State.get_rooms())
+      else
+        stream(socket, :map, %{})
+      end
+    {:ok, socket}
   end
 
   def render(assigns) do
