@@ -81,6 +81,8 @@ defmodule BrowserGayme.State do
         |> put_in([Access.key!(:users), pid, :room], new_room_id)
         |> update_in([Access.key!(:rooms), user.room, :users], &MapSet.delete(&1, pid))
         |> update_in([Access.key!(:rooms), new_room_id, :users], &MapSet.put(&1, pid))
+
+      send_setroom_actions(state, pid, user, new_room_id)
       new_room = state.rooms[new_room_id]
       return = {:ok, room_to_liveview(state, new_room), new_room.connections}
       {:reply, return, state}
@@ -99,9 +101,24 @@ defmodule BrowserGayme.State do
     {:noreply, state}
   end
 
+  defp send_setroom_actions(state, pid, user, new_room_id) do
+    old_room = state.rooms[user.room]
+    new_room = state.rooms[new_room_id]
+
+    old_room_liveview = room_to_liveview(state, old_room)
+    new_room_liveview = room_to_liveview(state, new_room)
+
+    Enum.each(old_room.users, &send_action(&1, {:set_room, old_room_liveview}))
+    new_room.users
+    |> MapSet.delete(pid)
+    |> Enum.each(&send_action(&1, {:set_room, new_room_liveview}))
+  end
+
   defp room_to_liveview(state, room) do
     room
     |> Map.take([:name, :description])
     |> Map.put(:users, Enum.map(room.users, &(state.users[&1].name)))
   end
+
+  defp send_action(pid, message), do: send(pid, {:action, message})
 end

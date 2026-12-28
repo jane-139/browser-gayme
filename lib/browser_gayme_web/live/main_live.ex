@@ -49,6 +49,10 @@ defmodule BrowserGaymeWeb.MainLive do
   end
 
   def handle_info({:action, msg}, socket) do
+    socket =
+      case msg do
+        {:set_room, room} -> assign(socket, :room, room)
+      end
     {:noreply, socket}
   end
 end
