@@ -29,11 +29,7 @@ defmodule BrowserGayme.Rooms do
   def list_rooms do
     Repo.all(Room)
   end
-
-  def rooms_with_connections do
-    Repo.all(Room) |> Repo.preload([:connections, :users])
-  end
-
+  
   def list_rooms_with_connections do
     Repo.all(Room) |> Repo.preload([:connections, :inverse_connections])
   end

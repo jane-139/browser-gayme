@@ -13,6 +13,10 @@ defmodule BrowserGayme.State do
     GenServer.call(__MODULE__, {:user_join, username, room_id})
   end
 
+  def get_rooms do
+    GenServer.call(__MODULE__, :get_rooms)
+  end
+  
   @impl true
   def init(_opts) do
     {:ok, %__MODULE__{}, {:continue, :initial_load}}
@@ -48,6 +52,19 @@ defmodule BrowserGayme.State do
       |> Map.update!(:users, &Map.put(&1, pid, %{room: room_id, name: username}))
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.put(&1, pid))
     {:reply, :ok, state}
+  end
+
+  def handle_call(:get_rooms, {pid, _}, state) do
+    p_loc_room_id = state.users[pid].room
+    rooms =
+      state.rooms
+      |> Enum.map(fn {id, room} ->
+        room
+        |> Map.put(:id, id)
+        |> Map.put(:p_loc, p_loc_room_id == id)
+        |> Map.put(:movable, p_loc_room_id in room.connections)
+      end)
+    {:reply, rooms, state}
   end
 
   @impl true
