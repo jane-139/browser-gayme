@@ -2,7 +2,6 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   use BrowserGaymeWeb, :live_component
 
   alias BrowserGayme.State
-  alias BrowserGayme.Rooms
   
   def mount(socket) do
     socket =

@@ -56,6 +56,7 @@ defmodule BrowserGayme.State do
       |> Map.update!(:users, &Map.put(&1, pid, %{id: user_id, room: room_id, name: username}))
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.put(&1, pid))
     room = room_to_liveview(state, state.rooms[room_id])
+    send_action_to_all_except(state.rooms[room_id].users, pid, {:set_room, room})
     {:reply, room, state}
   end
 
@@ -98,6 +99,9 @@ defmodule BrowserGayme.State do
       state
       |> Map.update!(:users, &Map.delete(&1, pid))
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.delete(&1, pid))
+    room = state.rooms[room_id]
+    lv_room = room_to_liveview(state, room)
+    send_action_to_all_except(room.users, pid, {:set_room, lv_room})
     {:noreply, state}
   end
 
@@ -108,10 +112,14 @@ defmodule BrowserGayme.State do
     old_room_liveview = room_to_liveview(state, old_room)
     new_room_liveview = room_to_liveview(state, new_room)
 
-    Enum.each(old_room.users, &send_action(&1, {:set_room, old_room_liveview}))
-    new_room.users
-    |> MapSet.delete(pid)
-    |> Enum.each(&send_action(&1, {:set_room, new_room_liveview}))
+    send_action_to_all_except(old_room.users, pid, {:set_room, old_room_liveview})
+    send_action_to_all_except(new_room.users, pid, {:set_room, new_room_liveview})
+  end
+
+  defp send_action_to_all_except(pids, except, message) do
+    pids
+    |> MapSet.delete(except)
+    |> Enum.each(&send_action(&1, message))
   end
 
   defp room_to_liveview(state, room) do
