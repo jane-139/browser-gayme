@@ -1,0 +1,62 @@
+defmodule BrowserGayme.State do
+  use GenServer
+  
+  alias BrowserGayme.Rooms
+  
+  defstruct [users: %{}, rooms: %{}]
+  
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  def join(username, room_id) do
+    GenServer.call(__MODULE__, {:user_join, username, room_id})
+  end
+
+  @impl true
+  def init(_opts) do
+    {:ok, %__MODULE__{}, {:continue, :initial_load}}
+  end
+
+  @impl true
+  def handle_continue(:initial_load, state) do
+    rooms =
+      Rooms.list_rooms_with_connections()
+      |> Enum.map(fn room ->
+        connections =
+          [room.connections, room.inverse_connections]
+          |> Enum.map(&Enum.map(&1, fn conn -> conn.id end))
+          |> List.flatten()
+
+        room_data =
+          room
+          |> Map.take([:loc_x, :loc_y, :name, :description])
+          |> Map.put(:connections, connections)
+          |> Map.put(:users, MapSet.new())
+
+        {room.id, room_data}
+      end)
+      |> Map.new()
+    {:noreply, %{state | rooms: rooms}}
+  end
+
+  @impl true
+  def handle_call({:user_join, username, room_id}, {pid, _}, state) do
+    Process.monitor(pid)
+    state =
+      state
+      |> Map.update!(:users, &Map.put(&1, pid, %{room: room_id, name: username}))
+      |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.put(&1, pid))
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_info({:DOWN, _ref, :process, pid, _reason}, state) do
+    room_id = state.users[pid].room
+    state =
+      state
+      |> Map.update!(:users, &Map.delete(&1, pid))
+      |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.delete(&1, pid))
+    {:noreply, state}
+  end
+end

@@ -2,13 +2,12 @@ defmodule BrowserGaymeWeb.MainLive do
   use BrowserGaymeWeb, :live_view
 
   alias BrowserGaymeWeb.MainLive.{MapComponent, RoomComponent, ItemsComponent, EventsComponent}
-  alias BrowserGayme.{Accounts, Rooms, Actions}
+  alias BrowserGayme.{State, Accounts, Rooms}
   
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      id = socket.assigns.current_scope.user.room.id
-      Actions.subscribe()
-      Actions.broadcast_actions([{:occupy, id}])
+      user = socket.assigns.current_scope.user
+      State.join(user.email, user.room_id)
     end
     {:ok, socket}
   end

@@ -12,6 +12,7 @@ defmodule BrowserGayme.Application do
       BrowserGayme.Repo,
       {DNSCluster, query: Application.get_env(:browser_gayme, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: BrowserGayme.PubSub},
+      BrowserGayme.State,
       # Start a worker by calling: BrowserGayme.Worker.start_link(arg)
       # {BrowserGayme.Worker, arg},
       # Start to serve requests, typically the last entry
