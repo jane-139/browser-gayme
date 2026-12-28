@@ -55,9 +55,12 @@ defmodule BrowserGayme.State do
       state
       |> Map.update!(:users, &Map.put(&1, pid, %{id: user_id, room: room_id, name: username}))
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.put(&1, pid))
-    room = room_to_liveview(state, state.rooms[room_id])
-    send_action_to_all_except(state.rooms[room_id].users, pid, {:set_room, room})
-    {:reply, room, state}
+    room = state.rooms[room_id]
+    lv_room = room_to_liveview(state, room)
+    
+    send_action_to_all_except(state.rooms[room_id].users, pid, {:set_room, lv_room})
+    send_room_state(state, room_id)
+    {:reply, lv_room, state}
   end
 
   def handle_call(:get_rooms, {pid, _}, state) do
@@ -83,7 +86,7 @@ defmodule BrowserGayme.State do
         |> update_in([Access.key!(:rooms), user.room, :users], &MapSet.delete(&1, pid))
         |> update_in([Access.key!(:rooms), new_room_id, :users], &MapSet.put(&1, pid))
 
-      send_setroom_actions(state, pid, user, new_room_id)
+      send_changeroom_actions(state, pid, user, new_room_id)
       new_room = state.rooms[new_room_id]
       return = {:ok, room_to_liveview(state, new_room), new_room.connections}
       {:reply, return, state}
@@ -101,21 +104,34 @@ defmodule BrowserGayme.State do
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.delete(&1, pid))
     room = state.rooms[room_id]
     lv_room = room_to_liveview(state, room)
-    send_action_to_all_except(room.users, pid, {:set_room, lv_room})
+    
+    send_action_to_all(room.users, {:set_room, lv_room})
+    send_room_state(state, room_id)
     {:noreply, state}
   end
 
-  defp send_setroom_actions(state, pid, user, new_room_id) do
+  defp send_changeroom_actions(state, pid, user, new_room_id) do
     old_room = state.rooms[user.room]
     new_room = state.rooms[new_room_id]
 
     old_room_liveview = room_to_liveview(state, old_room)
     new_room_liveview = room_to_liveview(state, new_room)
 
+    send_room_state(state, user.room)
+    send_room_state(state, new_room_id)
     send_action_to_all_except(old_room.users, pid, {:set_room, old_room_liveview})
     send_action_to_all_except(new_room.users, pid, {:set_room, new_room_liveview})
   end
 
+  defp send_room_state(state, id) do
+    room = state.rooms[id]
+    users = Map.keys(state.users)
+    command = if MapSet.size(room.users) > 0, do: :occupy, else: :vacate
+    send_action_to_all(users, {command, id})
+  end
+
+  defp send_action_to_all(pids, message), do: Enum.each(pids, &send_action(&1, message))
+  
   defp send_action_to_all_except(pids, except, message) do
     pids
     |> MapSet.delete(except)

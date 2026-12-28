@@ -52,6 +52,8 @@ defmodule BrowserGaymeWeb.MainLive do
     socket =
       case msg do
         {:set_room, room} -> assign(socket, :room, room)
+        {:occupy, id} -> push_event(socket, "occupy-room", %{id: id})
+        {:vacate, id} -> push_event(socket, "vacate-room", %{id: id})
       end
     {:noreply, socket}
   end
