@@ -7,15 +7,6 @@ defmodule BrowserGayme.Rooms do
   alias BrowserGayme.Repo
 
   alias BrowserGayme.Rooms.Room
-
-  def all_connection_ids(room) do
-    room = Repo.preload(room, [:connections, :inverse_connections])
-    [room.connections, room.inverse_connections]
-    |> Enum.map(&connections_to_ids/1)
-    |> List.flatten()
-  end
-
-  def connections_to_ids(connections), do: Enum.map(connections, &(&1.id))
   
   @doc """
   Returns the list of rooms.
@@ -29,9 +20,9 @@ defmodule BrowserGayme.Rooms do
   def list_rooms do
     Repo.all(Room)
   end
-
-  def rooms_with_connections do
-    Repo.all(Room) |> Repo.preload([:connections, :users])
+  
+  def list_rooms_with_connections do
+    Repo.all(Room) |> Repo.preload([:connections, :inverse_connections])
   end
 
   @doc """
