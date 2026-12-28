@@ -39,7 +39,10 @@ defmodule BrowserGaymeWeb.MainLive do
 
   def handle_event("change-room", %{"id" => room_id}, socket) do
     socket = case State.change_room(String.to_integer(room_id)) do
-      {:ok, connections} -> push_event(socket, "move-room", %{p_loc: room_id, connections: connections})
+      {:ok, room, connections} ->
+        socket
+        |> push_event("move-room", %{p_loc: room_id, connections: connections})
+        |> assign(:room, room)
       :error -> socket
     end
     {:noreply, socket}

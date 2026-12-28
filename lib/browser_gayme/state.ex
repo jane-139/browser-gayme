@@ -81,7 +81,9 @@ defmodule BrowserGayme.State do
         |> put_in([Access.key!(:users), pid, :room], new_room_id)
         |> update_in([Access.key!(:rooms), user.room, :users], &MapSet.delete(&1, pid))
         |> update_in([Access.key!(:rooms), new_room_id, :users], &MapSet.put(&1, pid))
-      {:reply, {:ok, state.rooms[new_room_id].connections}, state}
+      new_room = state.rooms[new_room_id]
+      return = {:ok, room_to_liveview(state, new_room), new_room.connections}
+      {:reply, return, state}
     else
       {:reply, :error, state}
     end
