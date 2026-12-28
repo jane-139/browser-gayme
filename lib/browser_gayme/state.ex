@@ -1,7 +1,7 @@
 defmodule BrowserGayme.State do
   use GenServer
   
-  alias BrowserGayme.Rooms
+  alias BrowserGayme.{Accounts, Rooms}
   
   defstruct [users: %{}, rooms: %{}]
   
@@ -9,12 +9,16 @@ defmodule BrowserGayme.State do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  def join(username, room_id) do
-    GenServer.call(__MODULE__, {:user_join, username, room_id})
+  def join(user_id, username, room_id) do
+    GenServer.call(__MODULE__, {:user_join, user_id, username, room_id})
   end
 
   def get_rooms do
     GenServer.call(__MODULE__, :get_rooms)
+  end
+
+  def change_room(new_room_id) do
+    GenServer.call(__MODULE__, {:change_room, new_room_id})
   end
   
   @impl true
@@ -45,11 +49,11 @@ defmodule BrowserGayme.State do
   end
 
   @impl true
-  def handle_call({:user_join, username, room_id}, {pid, _}, state) do
+  def handle_call({:user_join, user_id, username, room_id}, {pid, _}, state) do
     Process.monitor(pid)
     state =
       state
-      |> Map.update!(:users, &Map.put(&1, pid, %{room: room_id, name: username}))
+      |> Map.update!(:users, &Map.put(&1, pid, %{id: user_id, room: room_id, name: username}))
       |> update_in([Access.key!(:rooms), room_id, :users], &MapSet.put(&1, pid))
     {:reply, :ok, state}
   end
@@ -65,6 +69,21 @@ defmodule BrowserGayme.State do
         |> Map.put(:movable, p_loc_room_id in room.connections)
       end)
     {:reply, rooms, state}
+  end
+
+  def handle_call({:change_room, new_room_id}, {pid, _}, state) do
+    user = state.users[pid]
+    if user.room in state.rooms[new_room_id].connections do
+      Task.start(fn -> Accounts.change_room(user.id, new_room_id) end)
+      state =
+        state
+        |> put_in([Access.key!(:users), pid, :room], new_room_id)
+        |> update_in([Access.key!(:rooms), user.room, :users], &MapSet.delete(&1, pid))
+        |> update_in([Access.key!(:rooms), new_room_id, :users], &MapSet.put(&1, pid))
+      {:reply, {:ok, state.rooms[new_room_id].connections}, state}
+    else
+      {:reply, :error, state}
+    end
   end
 
   @impl true

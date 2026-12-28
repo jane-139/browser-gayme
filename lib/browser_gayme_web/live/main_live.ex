@@ -6,7 +6,7 @@ defmodule BrowserGaymeWeb.MainLive do
   
   def mount(_params, _session, socket) do
     user = socket.assigns.current_scope.user
-    State.join(user.email, user.room_id)
+    State.join(user.id, user.email, user.room_id)
     {:ok, socket}
   end
 
@@ -33,39 +33,14 @@ defmodule BrowserGaymeWeb.MainLive do
   end
 
   def handle_event("change-room", %{"id" => room_id}, socket) do
-    user =
-      socket.assigns.current_scope.user
-      |> Accounts.move_player(String.to_integer(room_id))
-    socket =
-      socket
-      |> update(:current_scope, &(%{&1 | user: user}))
-      |> push_event("move-room", %{
-        p_loc: user.room.id,
-        connections: Rooms.all_connection_ids(user.room)
-      })
+    socket = case State.change_room(String.to_integer(room_id)) do
+      {:ok, connections} -> push_event(socket, "move-room", %{p_loc: room_id, connections: connections})
+      :error -> socket
+    end
     {:noreply, socket}
   end
 
   def handle_info({:action, msg}, socket) do
-    socket = Enum.reduce(msg, socket, fn {type, id}, s ->
-      user = socket.assigns.current_scope.user
-      s = 
-        if id == user.room.id do
-          user = Accounts.get_room_users_update(user)
-          update(s, :current_scope, &(%{&1 | user: user}))
-        else
-          s
-        end
-      case type do
-        :vacate -> push_event(s, "vacate-room", %{id: id})
-        :occupy ->
-          cond do
-            id != user.room.id -> push_event(s, "occupy-room", %{id: id})
-            true -> s
-          end
-        :move -> s
-      end
-    end)
     {:noreply, socket}
   end
 end
