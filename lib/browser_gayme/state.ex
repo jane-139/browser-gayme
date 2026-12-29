@@ -154,14 +154,28 @@ defmodule BrowserGayme.State do
 
     send_room_state(state, user.room)
     send_room_state(state, new_room_id)
-    send_to_all_except(
+    send_to_all(
       old_room.users,
-      pid,
       {:action, {:set_room, old_room_liveview}})
     send_to_all_except(
       new_room.users,
       pid,
       {:action, {:set_room, new_room_liveview}})
+
+    direction = get_direction(old_room, new_room)
+    inverse_direction = get_direction(new_room, old_room)
+    from_event = [
+      {"user", user.name},
+      {"standard", "leaves to the"},
+      {"direction", direction}
+    ]
+    to_event = [
+      {"user", user.name},
+      {"standard", "arrives from the"},
+      {"direction", inverse_direction}
+    ]
+    send_to_all(old_room.users, {:new_event, "Room", from_event})
+    send_to_all_except(new_room.users, pid, {:new_event, "Room", to_event})
   end
 
   defp send_room_state(state, id) do
@@ -183,5 +197,29 @@ defmodule BrowserGayme.State do
     room
     |> Map.take([:name, :description])
     |> Map.put(:users, Enum.map(room.users, &(state.users[&1].name)))
+  end
+
+  defp get_direction(old_room, new_room) do
+    dx = new_room.loc_x - old_room.loc_x
+    dy = new_room.loc_y - old_room.loc_y
+    cond do
+      dx > 0 ->
+        cond do
+          dy > 0 -> "southeast"
+          dy < 0 -> "northeast"
+          true -> "east"
+        end
+      dx < 0 ->
+        cond do
+          dy > 0 -> "southwest"
+          dy < 0 -> "northwest"
+          true -> "west"
+        end
+      true ->
+        cond do
+          dy > 0 -> "south"
+          true -> "north"
+        end
+    end
   end
 end
