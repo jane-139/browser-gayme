@@ -63,10 +63,17 @@ defmodule BrowserGayme.State do
     lv_room = room_to_liveview(state, room)
     
     send_to_all_except(
-      state.rooms[room_id].users,
+      room.users,
       pid,
       {:action, {:set_room, lv_room}})
     send_room_state(state, room_id)
+
+    event = [
+      {"user", state.users[pid].name},
+      {"standard", "is gaining lucidity."}
+    ]
+    send_to_all_except(room.users, pid, {:new_event, "Room", event})
+    
     {:reply, lv_room, state}
   end
 
@@ -116,7 +123,9 @@ defmodule BrowserGayme.State do
 
   @impl true
   def handle_info({:DOWN, _ref, :process, pid, _reason}, state) do
-    room_id = state.users[pid].room
+    user = state.users[pid]
+    room_id = user.room
+    username = user.name
     state =
       state
       |> Map.update!(:users, &Map.delete(&1, pid))
@@ -126,6 +135,13 @@ defmodule BrowserGayme.State do
     
     send_to_all(room.users, {:action, {:set_room, lv_room}})
     send_room_state(state, room_id)
+
+    event = [
+      {"user", username},
+      {"standard", "has started dozing off..."}
+    ]
+    send_to_all(room.users, {:new_event, "Room", event})
+    
     {:noreply, state}
   end
 
