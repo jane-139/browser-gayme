@@ -24,7 +24,10 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent do
         <div class="tabs">
             <div
                 :for={{name, index} <- @tabs}
-                class={@active_tab == index && "active"}>
+                class={@active_tab == index && "active"}
+                phx-click="tab-change"
+                phx-target={@myself}
+                phx-value-target={index}>
                 {name}
             </div>
         </div>
@@ -40,6 +43,10 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent do
         <input class="event-input"/>
     </div>
     """
+  end
+
+  def handle_event("tab-change", %{"target" => index}, socket) do
+    {:noreply, assign(socket, :active_tab, String.to_integer(index))}
   end
 end
 
