@@ -1,19 +1,14 @@
 defmodule BrowserGaymeWeb.MainLive.EventsComponent do
   use BrowserGaymeWeb, :live_component
 
+  alias BrowserGayme.State
   alias BrowserGaymeWeb.MainLive.EventsComponent.Viewer
   
   def mount(socket) do
     socket =
       socket
-      |> assign(:tabs, Enum.with_index(["Room", "Test"]))
+      |> assign(:tabs, Enum.with_index(["Room"]))
       |> assign(:active_tab, 0)
-
-    if connected?(socket) do
-      send_update(Viewer, id: "Room", new_event: {"Test message", false})
-      send_update(Viewer, id: "Room", new_event: {"Right message", true})
-      send_update(Viewer, id: "Test", new_event: {"Test message for test", false})
-    end
     
     {:ok, socket}
   end
@@ -31,22 +26,48 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent do
                 {name}
             </div>
         </div>
-        <div class="event-container">
-            <.live_component
-                :for={{name, index} <- @tabs}
-                module={Viewer}
-                id={name}
-                name={name}
-                is_active={index == @active_tab}
-            />
-        </div>
-        <input class="event-input"/>
+        <.live_component
+            :for={{name, index} <- @tabs}
+            module={Viewer}
+            id={name}
+            name={name}
+            is_active={index == @active_tab}
+        />
+        <input
+            id="event-input"
+            phx-hook=".EventInput"
+            phx-keydown="send"
+            phx-target={@myself}
+            phx-key="Enter"/>
+        <script :type={Phoenix.LiveView.ColocatedHook} name=".EventInput">
+         export default {
+             mounted() {
+                 const el = this.el
+                 window.addEventListener("phx:clear-input", function(e) {
+                     el.value = ""
+                 })
+             }
+         }
+        </script>
     </div>
     """
   end
 
+  def append_event(tab, event, right?) do
+    send_update(Viewer, id: tab, new_event: {event, right?})
+  end
+
   def handle_event("tab-change", %{"target" => index}, socket) do
     {:noreply, assign(socket, :active_tab, String.to_integer(index))}
+  end
+
+  def handle_event("send", %{"value" => message}, socket) do
+    event = [
+      {"standard", "You said, "},
+      {"chat", "\"#{message}\""}
+    ]
+    append_event("Room", event, true)
+    {:noreply, push_event(socket, "clear-input", %{})}
   end
 end
 
@@ -61,9 +82,9 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent.Viewer do
     {:ok, socket}
   end
 
-  def update(%{new_event: {event, right}} = assigns, socket) do
+  def update(%{new_event: {fragments, right}} = assigns, socket) do
     id = socket.private.event_counter
-    event = %{id: id, text: event, right: right}
+    event = %{id: id, fragments: fragments, right: right}
     socket =
       socket
       |> assign(assigns)
@@ -76,12 +97,19 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent.Viewer do
 
   def render(assigns) do
     ~H"""
-    <div phx-update="stream" id={@name} class={not @is_active && "removed"}>
+    <div
+        phx-update="stream"
+        id={@name}
+        class={["event-container", not @is_active && "removed"]}>
         <p
             :for={{dom_id, event} <- @streams.events}
             id={dom_id}
-            class={event.right && "right"}>
-            {event.text}
+            class={["event", event.right && "right"]}>
+            <span
+                :for={{type, fragment} <- event.fragments}
+                class={"text-#{type}"}>
+                {fragment}
+            </span>
         </p>
     </div>
     """

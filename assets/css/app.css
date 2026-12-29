@@ -208,13 +208,11 @@ line {
 
 .event-container {
   flex-grow: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.event-container div .right {
-  text-align: right;
-}
-
-.event-input {
+#event-input {
   height: 30px;
   border: 0;
   border-top: var(--border-width) solid var(--edge);
@@ -222,4 +220,16 @@ line {
   background-color: var(--bg2);
   color: var(--text);
   padding-left: 5px;
+}
+
+.event {
+  display: flex;
+}
+
+.right {
+  margin-left: auto;
+}
+
+.text-chat {
+  color: white;
 }
