@@ -13,7 +13,7 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent do
     {:ok, socket}
   end
 
-  def update(%{new_event: {tab, event}} = assigns, socket) do
+  def update(%{new_event: {tab, event}}, socket) do
     append_event(tab, event, false)
     {:ok, socket}
   end
@@ -90,12 +90,11 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent.Viewer do
     {:ok, socket}
   end
 
-  def update(%{new_event: {fragments, right}} = assigns, socket) do
+  def update(%{new_event: {fragments, right}}, socket) do
     id = socket.private.event_counter
     event = %{id: id, fragments: fragments, right: right}
     socket =
       socket
-      |> assign(assigns)
       |> stream_insert(:events, event)
       |> update_in([Access.key!(:private), :event_counter], &(&1 + 1))
     {:ok, socket}
