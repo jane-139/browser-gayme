@@ -224,6 +224,7 @@ line {
 
 .event {
   display: flex;
+  gap: 0.25em;
 }
 
 .right {
@@ -232,4 +233,8 @@ line {
 
 .text-chat {
   color: white;
+}
+
+.text-user {
+  color: #666;
 }

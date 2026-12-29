@@ -20,6 +20,10 @@ defmodule BrowserGayme.State do
   def change_room(new_room_id) do
     GenServer.call(__MODULE__, {:change_room, new_room_id})
   end
+
+  def send_chat_message(tab, message) do
+    GenServer.call(__MODULE__, {:send_event, :chat, tab, message})
+  end
   
   @impl true
   def init(_opts) do
@@ -58,7 +62,10 @@ defmodule BrowserGayme.State do
     room = state.rooms[room_id]
     lv_room = room_to_liveview(state, room)
     
-    send_action_to_all_except(state.rooms[room_id].users, pid, {:set_room, lv_room})
+    send_to_all_except(
+      state.rooms[room_id].users,
+      pid,
+      {:action, {:set_room, lv_room}})
     send_room_state(state, room_id)
     {:reply, lv_room, state}
   end
@@ -95,6 +102,18 @@ defmodule BrowserGayme.State do
     end
   end
 
+  def handle_call({:send_event, :chat, tab, message}, {pid, _}, state) do
+    user = state.users[pid]
+    room = state.rooms[user.room]
+    event = [
+      {"user", user.name},
+      {"standard", "said,"},
+      {"chat", "\"#{message}\""}
+    ]
+    send_to_all_except(room.users, pid, {:new_event, tab, event})
+    {:reply, :ok, state}
+  end
+
   @impl true
   def handle_info({:DOWN, _ref, :process, pid, _reason}, state) do
     room_id = state.users[pid].room
@@ -105,7 +124,7 @@ defmodule BrowserGayme.State do
     room = state.rooms[room_id]
     lv_room = room_to_liveview(state, room)
     
-    send_action_to_all(room.users, {:set_room, lv_room})
+    send_to_all(room.users, {:action, {:set_room, lv_room}})
     send_room_state(state, room_id)
     {:noreply, state}
   end
@@ -119,23 +138,29 @@ defmodule BrowserGayme.State do
 
     send_room_state(state, user.room)
     send_room_state(state, new_room_id)
-    send_action_to_all_except(old_room.users, pid, {:set_room, old_room_liveview})
-    send_action_to_all_except(new_room.users, pid, {:set_room, new_room_liveview})
+    send_to_all_except(
+      old_room.users,
+      pid,
+      {:action, {:set_room, old_room_liveview}})
+    send_to_all_except(
+      new_room.users,
+      pid,
+      {:action, {:set_room, new_room_liveview}})
   end
 
   defp send_room_state(state, id) do
     room = state.rooms[id]
     users = Map.keys(state.users)
     command = if MapSet.size(room.users) > 0, do: :occupy, else: :vacate
-    send_action_to_all(users, {command, id})
+    send_to_all(users, {:action, {command, id}})
   end
 
-  defp send_action_to_all(pids, message), do: Enum.each(pids, &send_action(&1, message))
+  defp send_to_all(pids, message), do: Enum.each(pids, &send(&1, message))
   
-  defp send_action_to_all_except(pids, except, message) do
+  defp send_to_all_except(pids, except, message) do
     pids
     |> MapSet.delete(except)
-    |> Enum.each(&send_action(&1, message))
+    |> Enum.each(&send(&1, message))
   end
 
   defp room_to_liveview(state, room) do
@@ -143,6 +168,4 @@ defmodule BrowserGayme.State do
     |> Map.take([:name, :description])
     |> Map.put(:users, Enum.map(room.users, &(state.users[&1].name)))
   end
-
-  defp send_action(pid, message), do: send(pid, {:action, message})
 end

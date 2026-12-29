@@ -13,6 +13,13 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent do
     {:ok, socket}
   end
 
+  def update(%{new_event: {tab, event}} = assigns, socket) do
+    append_event(tab, event, false)
+    {:ok, socket}
+  end
+
+  def update(assigns, socket), do: {:ok, assign(socket, assigns)}
+
   def render(assigns) do
     ~H"""
     <div class="panel panel-connect-right events">
@@ -63,10 +70,11 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent do
 
   def handle_event("send", %{"value" => message}, socket) do
     event = [
-      {"standard", "You said, "},
+      {"standard", "You said,"},
       {"chat", "\"#{message}\""}
     ]
     append_event("Room", event, true)
+    State.send_chat_message("Room", message)
     {:noreply, push_event(socket, "clear-input", %{})}
   end
 end

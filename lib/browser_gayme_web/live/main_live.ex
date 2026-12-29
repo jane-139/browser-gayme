@@ -57,4 +57,9 @@ defmodule BrowserGaymeWeb.MainLive do
       end
     {:noreply, socket}
   end
+
+  def handle_info({:new_event, tab, event}, socket) do
+    send_update(EventsComponent, id: "events", new_event: {tab, event})
+    {:noreply, socket}
+  end
 end
