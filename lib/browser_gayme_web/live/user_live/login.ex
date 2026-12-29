@@ -7,11 +7,13 @@ defmodule BrowserGaymeWeb.UserLive.Login do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="centered-form">
+    <div id="home">
+      <div class="home">home stuff goes here</div>
+      <div class="login-form">
         <div>
           <.header>
             <p>Log in</p>
-            <:subtitle>
+            <!--<:subtitle>
               <%= if @current_scope do %>
                 You need to reauthenticate to perform sensitive actions on your account.
               <% else %>
@@ -20,10 +22,10 @@ defmodule BrowserGaymeWeb.UserLive.Login do
                   phx-no-format
                 >Sign up</.link> for an account now.
               <% end %>
-            </:subtitle>
+            </:subtitle>-->
           </.header>
         </div>
-
+        <!--
         <div :if={local_mail_adapter?()} class="alert alert-info">
           <div>
             <p>You are running in debug mode. Emails will not actually be sent.</p>
@@ -35,28 +37,7 @@ defmodule BrowserGaymeWeb.UserLive.Login do
             </p>
           </div>
         </div>
-
-        <.form
-          :let={f}
-          for={@form}
-          id="login_form_magic"
-          action={~p"/users/log-in"}
-          phx-submit="submit_magic"
-        >
-          <.input
-            readonly={!!@current_scope}
-            field={f[:email]}
-            type="email"
-            label="Email"
-            autocomplete="username"
-            spellcheck="false"
-            required
-            phx-mounted={JS.focus()}
-          />
-          <.button>
-            Log in with email
-          </.button>
-        </.form>
+        -->
 
         <.form
           :let={f}
@@ -67,6 +48,7 @@ defmodule BrowserGaymeWeb.UserLive.Login do
           phx-trigger-action={@trigger_submit}
         >
           <.input
+            class="form-input"
             readonly={!!@current_scope}
             field={f[:email]}
             type="email"
@@ -76,20 +58,52 @@ defmodule BrowserGaymeWeb.UserLive.Login do
             required
           />
           <.input
+            class="form-input"
             field={@form[:password]}
             type="password"
             label="Password"
             autocomplete="current-password"
             spellcheck="false"
           />
-          <.button name={@form[:remember_me].name} value="true">
-            Log in and stay logged in
+          <.button class="button" name={@form[:remember_me].name} value="true">
+            Log in
           </.button>
-          <.button>
-            Log in only this time
+
+          <label>
+          <input type="checkbox"/>
+          Remember Me
+          </label>
+
+        </.form>
+
+        <div id="login-seperator">or log in with</div>
+
+        <.form
+          :let={f}
+          for={@form}
+          id="login_form_magic"
+          action={~p"/users/log-in"}
+          phx-submit="submit_magic"
+        >
+          <.input
+            class="form-input"
+            readonly={!!@current_scope}
+            field={f[:email]}
+            type="email"
+            label="Email"
+            autocomplete="username"
+            spellcheck="false"
+            required
+            phx-mounted={JS.focus()}
+          />
+          <.button class="button">
+            Send Link
           </.button>
         </.form>
+
+        <p>No account? Register here</p>
       </div>
+    </div>
     </Layouts.app>
     """
   end

@@ -8,22 +8,20 @@ defmodule BrowserGaymeWeb.UserLive.Registration do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="centered-form">
-        <div>
-          <.header>
-            Register for an account
-            <:subtitle>
-              Already registered?
-              <.link navigate={~p"/users/log-in"}>
-                Log in
-              </.link>
-              to your account now.
-            </:subtitle>
-          </.header>
-        </div>
+      <div class="register-form">
+        <div class="register-side">
+        <.header>
+          Account Details
+        </.header>
 
         <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
+
+          <label>Username
+            <input class="form-input" type="text">
+          </label>
+
           <.input
+            class="form-input"
             field={@form[:email]}
             type="email"
             label="Email"
@@ -33,10 +31,58 @@ defmodule BrowserGaymeWeb.UserLive.Registration do
             phx-mounted={JS.focus()}
           />
 
-          <.button phx-disable-with="Creating account...">
-            Create an account
+          <label>Password
+            <input class="form-input" type="text">
+          </label>
+
+          <.button class="button" phx-disable-with="Creating account...">
+            Create Account
           </.button>
         </.form>
+        </div>
+
+        <div class="vert-seperator"></div>
+
+        <div class="register-side">
+          <.header>
+          Character Details
+        </.header>
+
+        <form>
+        <label>Display Name
+            <input class="form-input" type="text">
+          </label>
+
+        <label>
+          Class
+          <ul>
+          <li><input type="radio"/>Wolf</li>
+          <li><input type="radio"/>Human</li>
+          <li><input type="radio"/>Puppy</li>
+          </ul>
+        </label>
+
+        <label>
+          Species
+          <ul>
+          <li><input type="radio"/>Wolf</li>
+          <li><input type="radio"/>Human</li>
+          <li><input type="radio"/>Puppy</li>
+          </ul>
+        </label>
+
+        <label>
+          Gender
+          <ul>
+          <li><input type="radio"/>Wolf</li>
+          <li><input type="radio"/>Human</li>
+          <li><input type="radio"/>Puppy</li>
+          </ul>
+        </label>
+        </form>
+
+        </div>
+
       </div>
     </Layouts.app>
     """
