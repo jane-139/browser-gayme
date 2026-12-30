@@ -84,7 +84,7 @@ defmodule BrowserGaymeWeb.HomeLive.LoginComponent do
             </.button>
         </.form>
 
-        <p>No account? Register here</p>
+        <a href={~p"/users/register"}>Need an account?</a>
     </div>
     """
   end
