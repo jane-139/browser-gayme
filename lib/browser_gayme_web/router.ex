@@ -17,12 +17,6 @@ defmodule BrowserGaymeWeb.Router do
     plug :accepts, ["json"]
   end
 
-  scope "/", BrowserGaymeWeb do
-    pipe_through :browser
-
-    live "/", HomeLive
-  end
-
   # Other scopes may use custom stacks.
   # scope "/api", BrowserGaymeWeb do
   #   pipe_through :api
@@ -65,9 +59,9 @@ defmodule BrowserGaymeWeb.Router do
     pipe_through [:browser]
 
     live_session :current_user,
-      on_mount: [{BrowserGaymeWeb.UserAuth, :mount_current_scope}] do
+                 on_mount: [{BrowserGaymeWeb.UserAuth, :mount_current_scope}] do
+      live "/", HomeLive
       live "/users/register", UserLive.Registration, :new
-      live "/users/log-in", UserLive.Login, :new
       live "/users/log-in/:token", UserLive.Confirmation, :new
     end
 

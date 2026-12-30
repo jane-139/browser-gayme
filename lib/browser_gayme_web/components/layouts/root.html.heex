@@ -12,18 +12,25 @@
   <body>
     <nav id="navbar"> 
       <%= if @current_scope do %>
-        <div>
-          <.link class="button navbutton" href={~p"/"}>Home</.link>
-          <.link class="button navbutton" href={~p"/play"}>Play</.link>
-        </div>
-        <div>
-          <.link class="button navbutton" href={~p"/users/settings"}>Settings</.link>
-          <.link class="button navbutton" href={~p"/users/log-out"} method="delete">Log out</.link>
-        </div>
-      <% else %>
+      <div>
         <.link class="button navbutton" href={~p"/"}>Home</.link>
+        <.link class="button navbutton" href={~p"/play"}>Play</.link>
+      </div>
+      <div>
+        <%= if Application.get_env(:browser_gayme, BrowserGayme.Mailer)[:adapter] == Swoosh.Adapters.Local do %>
+        <.link class="button navbutton" href={~p"/dev/mailbox"}>Mailbox</.link>
+        <% end %>
+        <.link class="button navbutton" href={~p"/users/settings"}>Settings</.link>
+        <.link class="button navbutton" href={~p"/users/log-out"} method="delete">Log out</.link>
+      </div>
+      <% else %>
+      <.link class="button navbutton" href={~p"/"}>Home</.link>
+      <div>
+        <%= if Application.get_env(:browser_gayme, BrowserGayme.Mailer)[:adapter] == Swoosh.Adapters.Local do %>
+        <.link class="button navbutton" href={~p"/dev/mailbox"}>Mailbox</.link>
+        <% end %>
         <.link class="button navbutton" href={~p"/users/register"}>Register</.link>
-        <!-- <.link href={~p"/users/log-in"}>Log in</.link> -->
+      </div>
       <% end %>
     </nav>
     {@inner_content}
