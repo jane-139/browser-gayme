@@ -53,10 +53,7 @@ defmodule BrowserGaymeWeb.HomeLive.LoginComponent do
             <.button class="button">
                 Log in
             </.button>
-            <label>
-                <input name={@form[:remember_me].name} type="checkbox" checked/>
-                Remember Me
-            </label>
+            <.input field={@form[:remember_me]} type="checkbox" label="Remember me"/>
 
         </.form>
 
