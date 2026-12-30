@@ -4,7 +4,6 @@ defmodule BrowserGaymeWeb.HomeLive do
   alias BrowserGaymeWeb.HomeLive.LoginComponent
   
   def mount(_params, _session, socket) do
-    IO.inspect(socket.assigns)
     {:ok, socket}
   end
 

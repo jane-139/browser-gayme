@@ -5,7 +5,7 @@ defmodule BrowserGaymeWeb.HomeLive.LoginComponent do
 
   @impl true
   def mount(socket) do
-    {:ok, assign(socket, form: to_form(%{}), trigger_submit: false)}
+    {:ok, assign(socket, form: to_form(%{}, as: "user"), trigger_submit: false)}
   end
 
   @impl true
@@ -94,7 +94,7 @@ defmodule BrowserGaymeWeb.HomeLive.LoginComponent do
     {:noreply, assign(socket, :trigger_submit, true)}
   end
 
-  def handle_event("submit_magic", %{"email" => email}, socket) do
+  def handle_event("submit_magic", %{"user" => %{"email" => email}}, socket) do
     if user = Accounts.get_user_by_email(email) do
       Accounts.deliver_login_instructions(
         user,
