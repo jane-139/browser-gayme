@@ -69,10 +69,7 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent do
   end
 
   def handle_event("send", %{"value" => message}, socket) do
-    event = [
-      {"standard", "You said,"},
-      {"chat", "\"#{message}\""}
-    ]
+    event = "You said, ~c\"#{message}\""
     append_event("Room", event, true)
     State.send_chat_message("Room", message)
     {:noreply, push_event(socket, "clear-input", %{})}
@@ -90,9 +87,9 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent.Viewer do
     {:ok, socket}
   end
 
-  def update(%{new_event: {fragments, right}}, socket) do
+  def update(%{new_event: {event, right}}, socket) do
     id = socket.private.event_counter
-    event = %{id: id, fragments: fragments, right: right}
+    event = %{id: id, fragments: parse_event(event), right: right}
     socket =
       socket
       |> stream_insert(:events, event)
@@ -120,5 +117,41 @@ defmodule BrowserGaymeWeb.MainLive.EventsComponent.Viewer do
         </p>
     </div>
     """
+  end
+
+  defp parse_event(s) do
+    tokenize_event(s, "", [])
+    |> parse_event([])
+  end
+
+  defp tokenize_event("", "", event), do: event
+  defp tokenize_event("", token, event), do: [token | event]
+  defp tokenize_event("\\~" <> rest, token, event) do
+    tokenize_event(rest, token <> "~", event)
+  end
+  defp tokenize_event("~" <> <<c::binary-size(1), rest::binary>>, token, event) do
+    code =
+      case c do
+        "s" -> {"standard"}
+        "u" -> {"user"}
+        "d" -> {"direction"}
+        "c" -> {"chat"}
+        _ -> :unknown
+      end
+    if code == :unknown do
+      tokenize_event(rest, token <> "~" <> c, event)
+    else
+      tokenize_event(rest, "", [code | [token | event]])
+    end
+  end
+  defp tokenize_event(<<c::binary-size(1), rest::binary>>, token, event) do
+    tokenize_event(rest, token <> c, event)
+  end
+
+  defp parse_event([], event), do: event
+  defp parse_event([{_first} | rest], event), do: parse_event(rest, event)
+  defp parse_event([first], event), do: [{"standard", first} | event]
+  defp parse_event([text | [{type} | rest]], event) do
+    parse_event(rest, [{type, text} | event])
   end
 end

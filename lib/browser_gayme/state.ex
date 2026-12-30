@@ -68,10 +68,7 @@ defmodule BrowserGayme.State do
       {:action, {:set_room, lv_room}})
     send_room_state(state, room_id)
 
-    event = [
-      {"user", state.users[pid].name},
-      {"standard", "is gaining lucidity."}
-    ]
+    event = "~u#{username} ~sis gaining lucidity."
     send_to_all_except(room.users, pid, {:new_event, "Room", event})
     
     {:reply, lv_room, state}
@@ -112,11 +109,7 @@ defmodule BrowserGayme.State do
   def handle_call({:send_event, :chat, tab, message}, {pid, _}, state) do
     user = state.users[pid]
     room = state.rooms[user.room]
-    event = [
-      {"user", user.name},
-      {"standard", "said,"},
-      {"chat", "\"#{message}\""}
-    ]
+    event = "~u#{user.name} ~ssaid ~c#{message}"
     send_to_all_except(room.users, pid, {:new_event, tab, event})
     {:reply, :ok, state}
   end
@@ -136,10 +129,7 @@ defmodule BrowserGayme.State do
     send_to_all(room.users, {:action, {:set_room, lv_room}})
     send_room_state(state, room_id)
 
-    event = [
-      {"user", username},
-      {"standard", "has started dozing off..."}
-    ]
+    event = "~u#{username} ~shas started dozing off..."
     send_to_all(room.users, {:new_event, "Room", event})
     
     {:noreply, state}
@@ -164,16 +154,8 @@ defmodule BrowserGayme.State do
 
     direction = get_direction(old_room, new_room)
     inverse_direction = get_direction(new_room, old_room)
-    from_event = [
-      {"user", user.name},
-      {"standard", "leaves to the"},
-      {"direction", direction}
-    ]
-    to_event = [
-      {"user", user.name},
-      {"standard", "arrives from the"},
-      {"direction", inverse_direction}
-    ]
+    from_event = "~u#{user.name} ~sleaves to the ~d#{direction}"
+    to_event = "~u#{user.name} ~sarrives from the ~d#{inverse_direction}"
     send_to_all(old_room.users, {:new_event, "Room", from_event})
     send_to_all_except(new_room.users, pid, {:new_event, "Room", to_event})
   end
