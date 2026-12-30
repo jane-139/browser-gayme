@@ -15,7 +15,7 @@ defmodule BrowserGaymeWeb.HomeLive.LoginComponent do
   end
 
   def update(assigns, socket), do: {:ok, assign(socket, assigns)}
-  
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -57,7 +57,7 @@ defmodule BrowserGaymeWeb.HomeLive.LoginComponent do
 
         </.form>
 
-        <div id="login-seperator">or log in with</div>
+        <div class="horz-seperator">or log in with</div>
 
         <.form
             :let={f}
