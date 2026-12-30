@@ -50,12 +50,11 @@ defmodule BrowserGaymeWeb.HomeLive.LoginComponent do
                 autocomplete="current-password"
                 spellcheck="false"
             />
-            <.button class="button" name={@form[:remember_me].name} value="true">
+            <.button class="button">
                 Log in
             </.button>
-
             <label>
-                <input type="checkbox"/>
+                <input name={@form[:remember_me].name} type="checkbox" checked/>
                 Remember Me
             </label>
 
