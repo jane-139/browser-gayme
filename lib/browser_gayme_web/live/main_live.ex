@@ -2,14 +2,17 @@ defmodule BrowserGaymeWeb.MainLive do
   use BrowserGaymeWeb, :live_view
 
   alias BrowserGaymeWeb.MainLive.{MapComponent, RoomComponent, ItemsComponent, EventsComponent}
-  alias BrowserGayme.{Accounts, Rooms, Actions}
+  alias BrowserGayme.State
   
   def mount(_params, _session, socket) do
-    if connected?(socket) do
-      id = socket.assigns.current_scope.user.room.id
-      Actions.subscribe()
-      Actions.broadcast_actions([{:occupy, id}])
-    end
+    socket =
+      if connected?(socket) do
+        user = socket.assigns.current_scope.user
+        room = State.join(user.id, user.email, user.room_id)
+        assign(socket, :room, room)
+      else
+        assign(socket, :room, nil)
+      end
     {:ok, socket}
   end
 
@@ -21,54 +24,42 @@ defmodule BrowserGaymeWeb.MainLive do
                 <.live_component
                     module={MapComponent}
                     id="map"
-                    room={@current_scope.user.room}
                 />
-                <ItemsComponent.items room={@current_scope.user.room}/>
+                <ItemsComponent.items room={@room}/>
                 <.live_component
                     module={EventsComponent}
                     id="events"
                 />
             </div>
-            <RoomComponent.room_description room={@current_scope.user.room}/>
+            <RoomComponent.room_description room={@room}/>
         </div>
     </Layouts.app>
     """
   end
 
   def handle_event("change-room", %{"id" => room_id}, socket) do
-    user =
-      socket.assigns.current_scope.user
-      |> Accounts.move_player(String.to_integer(room_id))
-    socket =
-      socket
-      |> update(:current_scope, &(%{&1 | user: user}))
-      |> push_event("move-room", %{
-        p_loc: user.room.id,
-        connections: Rooms.all_connection_ids(user.room)
-      })
+    socket = case State.change_room(String.to_integer(room_id)) do
+      {:ok, room, connections} ->
+        socket
+        |> push_event("move-room", %{p_loc: room_id, connections: connections})
+        |> assign(:room, room)
+      :error -> socket
+    end
     {:noreply, socket}
   end
 
   def handle_info({:action, msg}, socket) do
-    socket = Enum.reduce(msg, socket, fn {type, id}, s ->
-      user = socket.assigns.current_scope.user
-      s = 
-        if id == user.room.id do
-          user = Accounts.get_room_users_update(user)
-          update(s, :current_scope, &(%{&1 | user: user}))
-        else
-          s
-        end
-      case type do
-        :vacate -> push_event(s, "vacate-room", %{id: id})
-        :occupy ->
-          cond do
-            id != user.room.id -> push_event(s, "occupy-room", %{id: id})
-            true -> s
-          end
-        :move -> s
+    socket =
+      case msg do
+        {:set_room, room} -> assign(socket, :room, room)
+        {:occupy, id} -> push_event(socket, "occupy-room", %{id: id})
+        {:vacate, id} -> push_event(socket, "vacate-room", %{id: id})
       end
-    end)
+    {:noreply, socket}
+  end
+
+  def handle_info({:new_event, tab, event}, socket) do
+    send_update(EventsComponent, id: "events", new_event: {tab, event})
     {:noreply, socket}
   end
 end

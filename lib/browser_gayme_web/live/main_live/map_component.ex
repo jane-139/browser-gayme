@@ -1,52 +1,16 @@
 defmodule BrowserGaymeWeb.MainLive.MapComponent do
   use BrowserGaymeWeb, :live_component
 
-  alias BrowserGayme.Rooms
+  alias BrowserGayme.State
   
   def mount(socket) do
+    socket =
+      if connected?(socket) do
+        stream(socket, :map, State.get_rooms())
+      else
+        stream(socket, :map, %{})
+      end
     {:ok, socket}
-  end
-
-  def update(assigns, socket) do
-    if Map.has_key?(socket.assigns[:streams] || %{}, :map) do
-      {:ok, socket}
-    else
-      room_id = assigns.room.id
-      map_data = Rooms.rooms_with_connections() |> process_room_data(room_id)
-
-      socket =
-        socket
-        |> stream(:map, map_data |> set_movable())
-      
-      {:ok, socket}
-    end
-  end
-
-  def process_room_data(rooms, player_room_id) do
-    rooms
-    |> Enum.map(&Map.take(&1, [:id, :loc_x, :loc_y, :connections, :users]))
-    |> Enum.map(
-      &Map.update!(&1, :connections, fn conns ->
-        Enum.map(conns, fn conn -> conn.id end)
-      end)
-    )
-    |> Enum.map(fn map ->
-      Map.put(map, :p_loc, map.id == player_room_id)
-    end)
-  end
-
-  def set_movable(map_data) do
-    p_loc = Enum.find(map_data, & &1[:p_loc])
-    result = Enum.map(map_data, &Map.put(&1, :movable, p_loc.id in &1[:connections]))
-
-    Enum.reduce(
-      p_loc.connections,
-      result,
-      &Enum.map(&2, fn
-        %{id: ^&1} = room -> %{room | movable: true}
-        room -> room
-      end)
-    )
   end
 
   def render(assigns) do
@@ -171,7 +135,7 @@ defmodule BrowserGaymeWeb.MainLive.MapComponent do
   def get_p_loc_or_occupied_class(room) do
     cond do
       room.p_loc -> " room-p-loc"
-      room.users != [] -> " room-occupied"
+      MapSet.size(room.users) > 0 -> " room-occupied"
       true -> ""
     end
   end
