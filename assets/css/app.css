@@ -118,6 +118,10 @@ line {
   visibility: hidden;
 }
 
+.removed {
+  display: none;
+}
+
 .navbar {
   background: var(--bg1);
   display: flex;
@@ -179,4 +183,62 @@ line {
 .room-contents li {
   padding-left: 10px;
   list-style-type: none;
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs {
+  background-color: var(--bg1);
+  border-bottom: var(--border-width) solid var(--edge);
+  display: flex;
+}
+
+.tabs div {
+  padding: 5px;
+  border-right: var(--border-width) solid var(--edge);
+  cursor: pointer;
+}
+
+.tabs .active {
+  background-color: var(--bg2);
+}
+
+.event-container {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#event-input {
+  height: 30px;
+  border: 0;
+  border-top: var(--border-width) solid var(--edge);
+  outline: none;
+  background-color: var(--bg2);
+  color: var(--text);
+  padding-left: 5px;
+}
+
+.event {
+  display: flex;
+  gap: 0.25em;
+}
+
+.right {
+  margin-left: auto;
+}
+
+.text-chat {
+  color: white;
+}
+
+.text-user {
+  color: #666;
+}
+
+.text-direction {
+  color: white;
 }
