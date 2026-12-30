@@ -4,6 +4,13 @@ defmodule BrowserGaymeWeb.HomeLive do
   alias BrowserGaymeWeb.HomeLive.LoginComponent
   
   def mount(_params, _session, socket) do
+    socket =
+      if socket.assigns.current_scope do
+        IO.inspect("navigate")
+        push_navigate(socket, to: ~p"/play")
+      else
+        socket
+      end
     {:ok, socket}
   end
 
